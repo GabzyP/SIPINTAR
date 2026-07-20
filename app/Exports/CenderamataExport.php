@@ -109,18 +109,42 @@ class CenderamataExport implements FromCollection, WithHeadings, WithMapping, Wi
         $drawings = [];
         $row = 2; // Header is row 1
         
+        if (!$this->items) {
+            $this->collection();
+        }
+
         foreach ($this->items as $item) {
             if ($item->foto) {
-                $path = public_path(ltrim($item->foto, '/'));
-                if (file_exists($path)) {
+                $photoRelative = ltrim(str_replace('/storage/', 'storage/', $item->foto), '/');
+                $photoPaths = [
+                    public_path($photoRelative),
+                    isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/' . $photoRelative : null,
+                    storage_path('app/public/' . str_replace('storage/', '', $photoRelative)),
+                    storage_path(str_replace('storage/', '', $photoRelative)),
+                    base_path('public/' . $photoRelative),
+                    base_path('htdocs/' . $photoRelative),
+                    base_path('../htdocs/' . $photoRelative),
+                    base_path('../public_html/' . $photoRelative),
+                    base_path('storage/' . str_replace('storage/', '', $photoRelative)),
+                ];
+
+                $filePath = null;
+                foreach ($photoPaths as $p) {
+                    if ($p && file_exists($p)) {
+                        $filePath = $p;
+                        break;
+                    }
+                }
+
+                if ($filePath) {
                     $drawing = new Drawing();
                     $drawing->setName($item->nama);
                     $drawing->setDescription($item->nama);
-                    $drawing->setPath($path);
-                    $drawing->setHeight(110); // Premium image scale (almost fills 85pt / 113px row height)
+                    $drawing->setPath($filePath);
+                    $drawing->setHeight(100);
                     $drawing->setCoordinates('G' . $row);
                     $drawing->setOffsetX(15);
-                    $drawing->setOffsetY(2); // Positioned near the very top and bottom
+                    $drawing->setOffsetY(5);
                     
                     $drawings[] = $drawing;
                 }

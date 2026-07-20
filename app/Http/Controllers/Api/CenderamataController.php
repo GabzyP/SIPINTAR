@@ -54,13 +54,27 @@ class CenderamataController extends Controller
             $file = $request->file('foto_file');
             $filename = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
             
-            // Ensure target directory in public folder exists
-            $targetDir = public_path('storage/cenderamata');
-            if (!file_exists($targetDir)) {
-                mkdir($targetDir, 0755, true);
+            // Target directory in public_path (works on both local and InfinityFree without symlink requirement)
+            $publicDir = public_path('storage/cenderamata');
+            if (!file_exists($publicDir)) {
+                @mkdir($publicDir, 0755, true);
             }
             
-            $file->move($targetDir, $filename);
+            $file->move($publicDir, $filename);
+
+            // Mirror to storage/app/public/cenderamata and storage/cenderamata as fallbacks
+            $storageDir = storage_path('app/public/cenderamata');
+            if (!file_exists($storageDir)) {
+                @mkdir($storageDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $storageDir . '/' . $filename);
+
+            $fallbackDir = storage_path('cenderamata');
+            if (!file_exists($fallbackDir)) {
+                @mkdir($fallbackDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $fallbackDir . '/' . $filename);
+
             $fotoPath = '/storage/cenderamata/' . $filename;
         }
 
@@ -106,21 +120,41 @@ class CenderamataController extends Controller
         if ($request->hasFile('foto_file')) {
             // Hapus foto lama jika ada
             if ($fotoPath) {
-                $oldPath = public_path(ltrim($fotoPath, '/'));
-                if (file_exists($oldPath)) {
-                    @unlink($oldPath);
+                $photoRelative = ltrim(str_replace('/storage/', 'storage/', $fotoPath), '/');
+                $pathsToDelete = [
+                    public_path($photoRelative),
+                    storage_path('app/public/' . str_replace('storage/', '', $photoRelative)),
+                    storage_path(str_replace('storage/', '', $photoRelative)),
+                ];
+                foreach ($pathsToDelete as $delPath) {
+                    if ($delPath && file_exists($delPath)) {
+                        @unlink($delPath);
+                    }
                 }
             }
             
             $file = $request->file('foto_file');
             $filename = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
             
-            $targetDir = public_path('storage/cenderamata');
-            if (!file_exists($targetDir)) {
-                mkdir($targetDir, 0755, true);
+            $publicDir = public_path('storage/cenderamata');
+            if (!file_exists($publicDir)) {
+                @mkdir($publicDir, 0755, true);
             }
             
-            $file->move($targetDir, $filename);
+            $file->move($publicDir, $filename);
+
+            $storageDir = storage_path('app/public/cenderamata');
+            if (!file_exists($storageDir)) {
+                @mkdir($storageDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $storageDir . '/' . $filename);
+
+            $fallbackDir = storage_path('cenderamata');
+            if (!file_exists($fallbackDir)) {
+                @mkdir($fallbackDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $fallbackDir . '/' . $filename);
+
             $fotoPath = '/storage/cenderamata/' . $filename;
         }
 
@@ -154,9 +188,16 @@ class CenderamataController extends Controller
         $this->validateAccessForCategory($cenderamata->kategori);
         
         if ($cenderamata->foto) {
-            $oldPath = public_path(ltrim($cenderamata->foto, '/'));
-            if (file_exists($oldPath)) {
-                @unlink($oldPath);
+            $photoRelative = ltrim(str_replace('/storage/', 'storage/', $cenderamata->foto), '/');
+            $pathsToDelete = [
+                public_path($photoRelative),
+                storage_path('app/public/' . str_replace('storage/', '', $photoRelative)),
+                storage_path(str_replace('storage/', '', $photoRelative)),
+            ];
+            foreach ($pathsToDelete as $delPath) {
+                if ($delPath && file_exists($delPath)) {
+                    @unlink($delPath);
+                }
             }
         }
         

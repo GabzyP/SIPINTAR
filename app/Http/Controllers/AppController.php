@@ -107,7 +107,7 @@ class AppController extends Controller
                     'title' => $item->title ?? '',
                     'date' => $item->date ?? '',
                     'timeStart' => isset($item->time_start) ? substr($item->time_start, 0, 5) : '',
-                    'timeEnd' => isset($item->time_end) ? substr($item->time_end, 0, 5) : '',
+                    'timeEnd' => (!empty($item->time_end) && $item->time_end !== '00:00:00') ? substr($item->time_end, 0, 5) : '',
                     'location' => $item->location ?? '',
                     'institution' => $item->institution ?? '',
                     'officer' => $item->officer ?? '',
@@ -164,7 +164,7 @@ class AppController extends Controller
                 'asal' => $item->asal,
                 'tanggal_diterima' => $item->tanggal_diterima ? $item->tanggal_diterima->format('Y-m-d') : '',
                 'deskripsi' => $item->deskripsi,
-                'foto' => $item->foto,
+                'foto' => $item->foto ? asset($item->foto) : null,
                 'created_by' => $item->created_by,
             ];
         });

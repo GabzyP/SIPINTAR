@@ -20,6 +20,23 @@ Route::post('/forgot-password', [PasswordResetController::class, 'email'])->midd
 Route::get('/reset-password/{token}', [PasswordResetController::class, 'reset'])->middleware('guest')->name('password.reset');
 Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('guest')->name('password.update');
 
+// Public Fallback route to serve cenderamata images directly if Apache/symlink falls through
+Route::get('/storage/cenderamata/{filename}', function ($filename) {
+    $paths = [
+        public_path('storage/cenderamata/' . $filename),
+        storage_path('app/public/cenderamata/' . $filename),
+        storage_path('cenderamata/' . $filename),
+        base_path('htdocs/storage/cenderamata/' . $filename),
+        base_path('../htdocs/storage/cenderamata/' . $filename),
+    ];
+    foreach ($paths as $path) {
+        if ($path && file_exists($path)) {
+            return response()->file($path);
+        }
+    }
+    abort(404, 'File gambar tidak ditemukan.');
+});
+
 // API routes — Read (all authenticated users)
 Route::middleware('auth')->group(function () {
     Route::get('/api/masterdata', [DataController::class, 'getMasterData']);
@@ -33,6 +50,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/api/executives/{id}', [DataController::class, 'deleteExecutive']);
 
     Route::post('/api/agendas', [DataController::class, 'storeAgenda']);
+    Route::post('/api/agendas/scan-image', [DataController::class, 'scanAgendaImage']);
+    Route::post('/api/agendas/batch', [DataController::class, 'storeAgendaBatch']);
     Route::get('/api/agendas/{id}', [DataController::class, 'getAgenda']);
     Route::put('/api/agendas/{id}', [DataController::class, 'updateAgenda']);
     Route::put('/api/agendas/{id}/status', [DataController::class, 'updateAgendaStatus']);

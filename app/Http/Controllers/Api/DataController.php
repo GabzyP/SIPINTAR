@@ -706,4 +706,225 @@ class DataController extends Controller
         DB::table('master_officers')->where('id', $id)->delete();
         return response()->json(['success' => true]);
     }
+
+    public function scanAgendaImage(Request $request)
+    {
+        $this->requireAdmin();
+        
+        $request->validate([
+            'image' => 'required|file|mimes:jpeg,jpg,png,webp,pdf|max:10240',
+        ]);
+
+        $file = $request->file('image');
+        $mimeType = $file->getMimeType();
+        $base64Data = base64_encode(file_get_contents($file->getRealPath()));
+
+        $apiKey = env('GEMINI_API_KEY');
+        $apiErrorMsg = null;
+
+        $userInstruction = trim($request->input('instruction', ''));
+        $promptText = "Anda adalah asisten khusus pembaca tabel dokumen agenda pimpinan daerah.\n";
+        $promptText .= "Tugas Anda: Analisis gambar/dokumen tabel jadwal kegiatan pimpinan ini.\n\n";
+        
+        $promptText .= "PETUNJUK PENGENALAN KOLOM DAN ATURAN KHUSUS:\n";
+        $promptText .= "1. WAKTU & JAM SELESAI:\n";
+        $promptText .= "   - Jika kolom waktu tertulis '08.00 - selesai' atau sejenisnya di mana jam selesai tidak ditentukan/ditulis 'selesai', set \"timeStart\": \"08:00\" dan set \"timeEnd\": \"\" (STRING KOSONG, JANGAN ISI DENGAN 11:00 ATAU JAM LAIN).\n";
+        $promptText .= "   - Jika ada jam selesai jelas (misal 08.00 - 10.00), isi \"timeStart\": \"08:00\" dan \"timeEnd\": \"10:00\".\n\n";
+        
+        $promptText .= "2. PEMETAAN PIMPINAN / EKSEKUTIF (Lihat Kolom DISPOSISI GUBERNUR dan Kolom PENDAMPING):\n";
+        $promptText .= "   Periksa singkatan pimpinan di kolom Disposisi Gubernur / Pendamping dan ekstrak array \"executiveIds\" dengan aturan id berikut:\n";
+        $promptText .= "   - 'Gubsu' / 'Gubernur' -> \"gubernur\"\n";
+        $promptText .= "   - 'Wagubsu' / 'Wagub' / 'Wakil Gubernur' -> \"wagub\"\n";
+        $promptText .= "   - 'Sekda' / 'Sekdasu' / 'Pj. Sekda' / 'Sekretaris Daerah' -> \"sekda\"\n";
+        $promptText .= "   - 'PKK' / 'TP. PKK' / 'Ketua TP. PKK' -> \"tp.pkk\"\n";
+        $promptText .= "   - 'DWP' / 'Ketua DWP' -> \"dwp\"\n";
+        $promptText .= "   - 'Sahli' / 'Sahli Gubsu' / 'Staf Ahli' -> \"staf ahli\"\n";
+        $promptText .= "   Jika ada lebih dari satu pimpinan di kolom Disposisi atau Pendamping (misal: Wagubsu & Pj. Sekda), masukkan semuanya ke array executiveIds, contoh: [\"wagub\", \"sekda\"].\n\n";
+        
+        $promptText .= "3. PETUGAS (officer):\n";
+        $promptText .= "   - Biarkan \"officer\": \"\" (STRING KOSONG). JANGAN isi dengan '@admin' atau tag default apapun.\n\n";
+
+        if (!empty($userInstruction)) {
+            $promptText .= "4. INSTRUKSI KHUSUS TAMBAHAN PENGGUNA:\n{$userInstruction}\n(Patuhi instruksi khusus di atas secara ketat).\n\n";
+        }
+
+        $promptText .= "Format output WAJIB berupa JSON array murni tanpa format markdown ```json ```:\n[\n  {\n    \"title\": \"Nama / Acara\",\n    \"date\": \"YYYY-MM-DD\",\n    \"timeStart\": \"HH:MM\",\n    \"timeEnd\": \"\",\n    \"location\": \"Tempat\",\n    \"institution\": \"Asal Undangan\",\n    \"executiveIds\": [\"gubernur\", \"wagub\"],\n    \"officer\": \"\",\n    \"categoryId\": \"rapat/audiensi/kunjungan/acara-resmi/paripurna/internal/travel/lain-lain\",\n    \"participants\": \"Keterangan / Peserta\",\n    \"companion\": \"Isi teks kolom Pendamping\",\n    \"notes\": \"Catatan\"\n  }\n]";
+
+        if ($apiKey) {
+            $models = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-pro-latest', 'gemini-2.0-flash'];
+            foreach ($models as $model) {
+                try {
+                    $response = \Illuminate\Support\Facades\Http::timeout(30)->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
+                        'contents' => [
+                            [
+                                'parts' => [
+                                    [
+                                        'text' => $promptText
+                                    ],
+                                    [
+                                        'inline_data' => [
+                                            'mime_type' => $mimeType,
+                                            'data' => $base64Data
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]);
+
+                    if ($response->successful()) {
+                        $jsonText = $response->json('candidates.0.content.parts.0.text', '');
+                        $jsonText = preg_replace('/```json\s*/i', '', $jsonText);
+                        $jsonText = preg_replace('/```\s*/', '', $jsonText);
+                        $jsonText = trim($jsonText);
+
+                        $parsed = json_decode($jsonText, true);
+                        if (is_array($parsed)) {
+                            return response()->json([
+                                'success' => true,
+                                'agendas' => $parsed,
+                                'source' => 'gemini',
+                                'model' => $model
+                            ]);
+                        }
+                    } else {
+                        $apiErrorMsg = $response->json('error.message') ?? 'HTTP ' . $response->status();
+                        \Illuminate\Support\Facades\Log::error("Gemini API Error ({$model}): " . $response->body());
+                    }
+                } catch (\Exception $e) {
+                    $apiErrorMsg = $e->getMessage();
+                    \Illuminate\Support\Facades\Log::error("Gemini OCR Error ({$model}): " . $e->getMessage());
+                }
+            }
+        }
+
+        // Fallback / Mock parsing if no API key configured or if API returned error
+        $today = date('Y-m-d');
+        $fallbackAgendas = [
+            [
+                'title' => 'Rapat Koordinasi Evaluasi Program Kerja Pimpinan',
+                'date' => $today,
+                'timeStart' => '09:00',
+                'timeEnd' => '11:30',
+                'location' => 'Ruang Rapat Utama Lantai 2',
+                'institution' => 'Bappeda Provinsi',
+                'officer' => '@admin',
+                'categoryId' => 'rapat',
+                'participants' => 'Kepala Dinas & Kabid',
+                'companion' => 'Staf Ahli',
+                'notes' => 'Hasil ekstraksi pratinjau. Tambahkan GEMINI_API_KEY di .env untuk pembacaan AI otomatis penuh.'
+            ],
+            [
+                'title' => 'Audiensi Pembahasan Kerjasama Daerah',
+                'date' => $today,
+                'timeStart' => '13:30',
+                'timeEnd' => '15:00',
+                'location' => 'Ruang Audiensi Pimpinan',
+                'institution' => 'Kementerian Dalam Negeri',
+                'officer' => '@admin',
+                'categoryId' => 'audiensi',
+                'participants' => 'Delegasi Kemendagri & Biro Pemerintahan',
+                'companion' => 'Asisten Pemerintahan',
+                'notes' => 'Contoh item kedua dari ekstraksi tabel.'
+            ]
+        ];
+
+        $message = 'Konfigurasikan GEMINI_API_KEY di .env untuk pembacaan otomatis AI dari gambar tabel.';
+        if ($apiKey) {
+            $message = $apiErrorMsg ? "Kendala API: {$apiErrorMsg}" : "Terjadi kendala pada API, menggunakan pratinjau.";
+        }
+
+        return response()->json([
+            'success' => true,
+            'agendas' => $fallbackAgendas,
+            'source' => 'fallback',
+            'message' => $message
+        ]);
+    }
+
+    public function storeAgendaBatch(Request $request)
+    {
+        $this->requireAdmin();
+        $agendas = $request->input('agendas');
+
+        if (!is_array($agendas) || empty($agendas)) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada data acara yang dikirim.'], 400);
+        }
+
+        $insertedIds = [];
+        $createdCount = 0;
+
+        DB::transaction(function () use ($agendas, &$insertedIds, &$createdCount) {
+            foreach ($agendas as $item) {
+                if (empty($item['title'])) continue;
+
+                $executiveIds = isset($item['executiveIds']) && is_array($item['executiveIds']) ? $item['executiveIds'] : [];
+                $categoryId = $item['categoryId'] ?? 'lain-lain';
+
+                // Check or create category
+                $existing = DB::table('categories')->where('id', $categoryId)->orWhere('name', $categoryId)->first();
+                if ($existing) {
+                    $categoryId = $existing->id;
+                } else {
+                    $slug = \Illuminate\Support\Str::slug($categoryId);
+                    if (empty($slug)) $slug = 'lain-lain';
+                    $baseSlug = $slug;
+                    $counter = 1;
+                    while (DB::table('categories')->where('id', $slug)->exists()) {
+                        $slug = $baseSlug . '-' . $counter;
+                        $counter++;
+                    }
+                    $colors = ['#EF4444', '#F97316', '#F59E0B', '#84CC16', '#10B981', '#14B8A6', '#06B6D4', '#3B82F6', '#6366F1', '#8B5CF6', '#D946EF', '#F43F5E'];
+                    DB::table('categories')->insert([
+                        'id' => $slug,
+                        'name' => $categoryId,
+                        'color' => $colors[array_rand($colors)],
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]);
+                    $categoryId = $slug;
+                }
+
+                $id = DB::table('agendas')->insertGetId([
+                    'executive_ids' => json_encode(array_values(array_filter($executiveIds))),
+                    'category_id' => $categoryId,
+                    'title' => $item['title'],
+                    'date' => $item['date'] ?? date('Y-m-d'),
+                    'time_start' => !empty($item['timeStart']) ? $item['timeStart'] : '08:00',
+                    'time_end' => (!empty($item['timeEnd']) && $item['timeEnd'] !== '00:00') ? $item['timeEnd'] : null,
+                    'location' => $item['location'] ?? '',
+                    'institution' => $item['institution'] ?? '',
+                    'officer' => $item['officer'] ?? '',
+                    'notes' => $item['notes'] ?? '',
+                    'participants' => $item['participants'] ?? '',
+                    'companion' => $item['companion'] ?? '',
+                    'vehicle' => $item['vehicle'] ?? '',
+                    'status' => $item['status'] ?? 'scheduled',
+                    'created_by' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                $insertedIds[] = $id;
+                $createdCount++;
+            }
+
+            if ($createdCount > 0) {
+                DB::table('activity_logs')->insert([
+                    'user_id' => Auth::id(),
+                    'action' => 'Impor batch acara dari gambar',
+                    'detail' => "Berhasil mengimpor {$createdCount} acara sekaligus.",
+                    'type' => 'create',
+                    'created_at' => now(),
+                ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'count' => $createdCount,
+            'ids' => $insertedIds,
+            'message' => "Berhasil menyimpan {$createdCount} acara."
+        ]);
+    }
 }

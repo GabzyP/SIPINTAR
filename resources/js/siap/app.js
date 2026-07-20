@@ -4,6 +4,7 @@
 
 import { showToast } from './components/notifications.js';
 import { openAddAgendaModal } from './components/modal.js';
+import { openEventScannerModal } from './components/event-scanner-modal.js';
 import { openDrawer } from './components/drawer.js';
 import { renderNotificationDropdown, getUnreadCount } from './components/notifications.js';
 import { openProfileModal } from './components/profile-modal.js';
@@ -75,6 +76,11 @@ export function init() {
             // Close mobile sidebar
             closeMobileSidebar();
         });
+    });
+
+    // Bind "Scan Agenda Image" button
+    document.getElementById('btn-scan-agenda-image')?.addEventListener('click', () => {
+        openEventScannerModal();
     });
 
     // Bind "Add Agenda" button
