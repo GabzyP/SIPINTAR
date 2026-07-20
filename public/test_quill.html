@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <style>
+        .ql-snow .ql-picker.ql-font { width: 150px; }
+        .ql-editor li[data-list="alpha"] { counter-increment: list-0; }
+        .ql-editor li[data-list="alpha"]:before { content: counter(list-0, lower-alpha) '. '; }
+    </style>
+</head>
+<body>
+    <div id="toolbar">
+        <select class="ql-font">
+            <option selected></option>
+            <option value="arial">Arial</option>
+            <option value="times-new-roman">Times New Roman</option>
+        </select>
+        <button class="ql-list" value="ordered"></button>
+        <button class="ql-list" value="alpha">a</button>
+        <button class="ql-list" value="bullet"></button>
+    </div>
+    <div id="editor"></div>
+    <script>
+        var Font = Quill.import('formats/font');
+        Font.whitelist = ['arial', 'times-new-roman'];
+        Quill.register(Font, true);
+
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: { toolbar: '#toolbar' }
+        });
+        quill.on('text-change', function() {
+            console.log(quill.root.innerHTML);
+        });
+    </script>
+</body>
+</html>
