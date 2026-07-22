@@ -258,6 +258,8 @@ body {
     z-index: 40;
     overflow-y: auto;
     overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 30px;
 }
 
 .siap-main-wrapper {
@@ -2545,6 +2547,30 @@ body {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
+    }
+
+    /* Notulen Modal Mobile */
+    .notulen-modal-header {
+        padding: 10px 12px !important;
+    }
+
+    .notulen-modal-footer {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        padding: 8px 12px !important;
+    }
+
+    .notulen-modal-footer #notulen-action-buttons-wrapper {
+        width: 100% !important;
+        justify-content: flex-start !important;
+    }
+
+    .notulen-modal-footer #notulen-action-buttons-wrapper .btn {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px !important;
+        padding: 6px 10px !important;
     }
 }
 

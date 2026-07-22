@@ -17,9 +17,5 @@ Dokumen ini berisi instruksi khusus, aturan pengembangan, serta peringatan dari 
 5. **Update Info Database**:
    - Saat terjadi penambahan fitur atau perubahan pada database (seperti penambahan user/pegawai baru), lakukan migrasi pada database menggunakan `php artisan migrate`. beri tahu juga pengguna agar bisa mengudpate website infinityfree dengan aman
 
----
-
-## 📝 Catatan Tambahan Pengguna
-*(Anda dapat menuliskan aturan baru atau peringatan khusus di bagian ini kapan saja).*
 
 - 

@@ -100,7 +100,7 @@
 
 
                 <!-- Bagian Penting -->
-                <div style="margin-top: auto; padding-top: 1rem;">
+                <div style="margin-top: 0.5rem; padding-top: 0.5rem; padding-bottom: 2.5rem;">
                     <div class="sidebar-section-label" style="padding: 0 12px 6px;">Penting</div>
                     @if(($currentUser['role'] ?? '') === 'admin')
                     <a href="#masterdata" class="sidebar-link" data-page="masterdata">
