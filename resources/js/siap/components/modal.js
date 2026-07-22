@@ -4,6 +4,7 @@
 
 import { executives, categories, locations, institutions, officers, checkConflicts, getExecutive, getCategory, agendas, renderAvatar, statuses, users } from '../data.js';
 import { setupMentionAutocomplete } from '../utils/mention.js';
+import { openEventScannerModal } from './event-scanner-modal.js';
 
 let modalEl = null;
 let currentStep = 1;

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\CenderamataController;
+use App\Http\Controllers\Api\NotulenFileController;
 
 // Auth routes (guest only)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -37,6 +38,21 @@ Route::get('/storage/cenderamata/{filename}', function ($filename) {
     abort(404, 'File gambar tidak ditemukan.');
 });
 
+// Public Fallback route to serve notulen files directly
+Route::get('/storage/notulen_files/{year}/{month}/{filename}', function ($year, $month, $filename) {
+    $relativePath = "notulen_files/{$year}/{$month}/{$filename}";
+    $paths = [
+        public_path('storage/' . $relativePath),
+        storage_path('app/public/' . $relativePath),
+    ];
+    foreach ($paths as $path) {
+        if ($path && file_exists($path)) {
+            return response()->file($path);
+        }
+    }
+    abort(404, 'File notulen tidak ditemukan.');
+});
+
 // API routes — Read (all authenticated users)
 Route::middleware('auth')->group(function () {
     Route::get('/api/masterdata', [DataController::class, 'getMasterData']);
@@ -44,13 +60,18 @@ Route::middleware('auth')->group(function () {
     // Profile
     Route::post('/api/profile/update', [AuthController::class, 'updateProfile']);
 
+    // Notulen Files Drive
+    Route::get('/api/notulen-files/{agendaId}', [NotulenFileController::class, 'index']);
+    Route::post('/api/notulen-files/upload', [NotulenFileController::class, 'upload']);
+    Route::delete('/api/notulen-files/{id}', [NotulenFileController::class, 'destroy']);
+
     // API routes — CUD (admin only)
     Route::post('/api/executives', [DataController::class, 'storeExecutive']);
     Route::put('/api/executives/{id}', [DataController::class, 'updateExecutive']);
     Route::delete('/api/executives/{id}', [DataController::class, 'deleteExecutive']);
 
+    Route::match(['get', 'post'], '/api/agendas/scan-image', [DataController::class, 'scanAgendaImage']);
     Route::post('/api/agendas', [DataController::class, 'storeAgenda']);
-    Route::post('/api/agendas/scan-image', [DataController::class, 'scanAgendaImage']);
     Route::post('/api/agendas/batch', [DataController::class, 'storeAgendaBatch']);
     Route::get('/api/agendas/{id}', [DataController::class, 'getAgenda']);
     Route::put('/api/agendas/{id}', [DataController::class, 'updateAgenda']);

@@ -23,7 +23,31 @@ export function render() {
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
                 </div>
-                <div class="cal-title" id="cal-title"></div>
+                <div class="cal-title-container" id="cal-title-container">
+                    <button type="button" class="cal-title-btn" id="cal-title-btn">Juli 2026</button>
+
+                    <div class="cal-popover shadow-lg" id="cal-picker-popover" style="display:none;">
+                        <div class="cal-popover-year-bar">
+                            <button type="button" class="cal-popover-year-btn" id="cal-pop-year-prev" title="Tahun Sebelumnya">&lsaquo;</button>
+                            <input type="number" class="cal-popover-year-input" id="cal-pop-year-input" min="1900" max="2100" />
+                            <button type="button" class="cal-popover-year-btn" id="cal-pop-year-next" title="Tahun Berikutnya">&rsaquo;</button>
+                        </div>
+                        <div class="cal-popover-months-grid" id="cal-pop-months-grid">
+                            <button type="button" class="cal-month-item" data-month="0">Jan</button>
+                            <button type="button" class="cal-month-item" data-month="1">Feb</button>
+                            <button type="button" class="cal-month-item" data-month="2">Mar</button>
+                            <button type="button" class="cal-month-item" data-month="3">Apr</button>
+                            <button type="button" class="cal-month-item" data-month="4">Mei</button>
+                            <button type="button" class="cal-month-item" data-month="5">Jun</button>
+                            <button type="button" class="cal-month-item" data-month="6">Jul</button>
+                            <button type="button" class="cal-month-item" data-month="7">Agu</button>
+                            <button type="button" class="cal-month-item" data-month="8">Sep</button>
+                            <button type="button" class="cal-month-item" data-month="9">Okt</button>
+                            <button type="button" class="cal-month-item" data-month="10">Nov</button>
+                            <button type="button" class="cal-month-item" data-month="11">Des</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="cal-view-group">
                     <button class="cal-view-btn active" data-view="month">Bulan</button>
                     <button class="cal-view-btn" data-view="week">Minggu</button>
@@ -95,6 +119,100 @@ export function init() {
         updateTitle();
     });
 
+    // Popover Month/Year Picker Logic
+    let popoverYear = calendarGrid ? calendarGrid.currentDate.getFullYear() : new Date().getFullYear();
+
+    const titleBtn = document.getElementById('cal-title-btn');
+    const popover = document.getElementById('cal-picker-popover');
+    const yearInput = document.getElementById('cal-pop-year-input');
+    const yearPrev = document.getElementById('cal-pop-year-prev');
+    const yearNext = document.getElementById('cal-pop-year-next');
+    const monthsGrid = document.getElementById('cal-pop-months-grid');
+
+    function openPopover() {
+        if (!calendarGrid || !popover) return;
+        popoverYear = calendarGrid.currentDate.getFullYear();
+        updatePopoverUI();
+        popover.style.display = 'block';
+    }
+
+    function closePopover() {
+        if (popover) popover.style.display = 'none';
+    }
+
+    function updatePopoverUI() {
+        if (yearInput) yearInput.value = popoverYear;
+        const currentMonth = calendarGrid ? calendarGrid.currentDate.getMonth() : -1;
+        const isCurrentYear = calendarGrid ? calendarGrid.currentDate.getFullYear() === popoverYear : false;
+
+        monthsGrid?.querySelectorAll('.cal-month-item').forEach(btn => {
+            const m = parseInt(btn.dataset.month, 10);
+            if (isCurrentYear && m === currentMonth) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    titleBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (popover && popover.style.display === 'block') {
+            closePopover();
+        } else {
+            openPopover();
+        }
+    });
+
+    yearPrev?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popoverYear--;
+        updatePopoverUI();
+    });
+
+    yearNext?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popoverYear++;
+        updatePopoverUI();
+    });
+
+    yearInput?.addEventListener('click', (e) => e.stopPropagation());
+    yearInput?.addEventListener('change', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val) && val >= 1900 && val <= 2100) {
+            popoverYear = val;
+            updatePopoverUI();
+        }
+    });
+    yearInput?.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (e.target.value.length === 4 && !isNaN(val) && val >= 1900 && val <= 2100) {
+            popoverYear = val;
+            updatePopoverUI();
+        }
+    });
+
+    monthsGrid?.querySelectorAll('.cal-month-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const selectedMonth = parseInt(btn.dataset.month, 10);
+            if (!isNaN(selectedMonth) && calendarGrid) {
+                calendarGrid.currentDate.setFullYear(popoverYear);
+                calendarGrid.currentDate.setMonth(selectedMonth);
+                calendarGrid.render();
+                updateTitle();
+                closePopover();
+            }
+        });
+    });
+
+    // Close popover when clicking outside
+    document.addEventListener('click', (e) => {
+        if (popover && !popover.contains(e.target) && e.target !== titleBtn) {
+            closePopover();
+        }
+    });
+
     // View switcher
     document.querySelectorAll('.cal-view-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -112,9 +230,9 @@ export function init() {
 }
 
 function updateTitle() {
-    const titleEl = document.getElementById('cal-title');
-    if (titleEl && calendarGrid) {
-        titleEl.textContent = calendarGrid.getTitle();
+    const titleBtn = document.getElementById('cal-title-btn');
+    if (titleBtn && calendarGrid) {
+        titleBtn.textContent = calendarGrid.getTitle();
     }
 }
 

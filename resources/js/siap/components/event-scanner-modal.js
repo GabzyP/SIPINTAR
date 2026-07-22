@@ -1,3 +1,6 @@
+import { users } from '../data.js';
+import { setupMentionAutocomplete } from '../utils/mention.js';
+
 export function openEventScannerModal() {
     const modalId = 'event-scanner-modal-overlay';
     document.getElementById(modalId)?.remove();
@@ -85,11 +88,11 @@ export function openEventScannerModal() {
                                     <th style="padding:10px; min-width:115px;">Tanggal *</th>
                                     <th style="padding:10px; min-width:75px;">Mulai</th>
                                     <th style="padding:10px; min-width:75px;">Selesai</th>
-                                    <th style="padding:10px; min-width:150px;">Pimpinan / Eksekutif</th>
+                                    <th style="padding:10px; min-width:150px;">Pimpinan</th>
                                     <th style="padding:10px; min-width:180px;">Lokasi</th>
-                                    <th style="padding:10px; min-width:160px;">Instansi</th>
+                                    <th style="padding:10px; min-width:160px;">Asal Undangan</th>
                                     <th style="padding:10px; min-width:130px;">Petugas</th>
-                                    <th style="padding:10px; width:35px; text-align:center;">Aksi</th>
+                                    <th style="padding:10px; width:35px; text-align:center;">Hapus</th>
                                 </tr>
                             </thead>
                             <tbody id="scanner-table-body">
@@ -124,6 +127,7 @@ export function openEventScannerModal() {
     let currentFile = null;
 
     const closeModal = () => {
+        document.querySelectorAll('.mention-dropdown').forEach(el => el.remove());
         overlay?.classList.remove('open');
         setTimeout(() => overlay?.remove(), 300);
     };
@@ -216,7 +220,8 @@ export function openEventScannerModal() {
 
         try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            const res = await fetch('/api/agendas/scan-image', {
+            const scanUrl = window.location.origin + '/api/agendas/scan-image';
+            const res = await fetch(scanUrl, {
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': csrfToken },
                 body: formData
@@ -276,7 +281,7 @@ export function openEventScannerModal() {
                 <td style="padding:6px; max-width:160px; vertical-align:top;"><div style="display:flex; flex-wrap:wrap; gap:2px;">${execCheckboxes}</div></td>
                 <td style="padding:6px; vertical-align:top;"><textarea class="form-input row-location" rows="2" placeholder="Lokasi" style="padding:6px 8px; font-size:12px; width:100%; min-width:180px; min-height:54px; resize:vertical; font-family:inherit; line-height:1.4;">${item.location || ''}</textarea></td>
                 <td style="padding:6px; vertical-align:top;"><textarea class="form-input row-institution" rows="2" placeholder="Instansi" style="padding:6px 8px; font-size:12px; width:100%; min-width:160px; min-height:54px; resize:vertical; font-family:inherit; line-height:1.4;">${item.institution || ''}</textarea></td>
-                <td style="padding:6px; vertical-align:top;"><input type="text" class="form-input row-officer" value="${(item.officer || '').replace(/^@/, '')}" placeholder="Username" style="padding:5px 8px; font-size:12px; width:100%; min-width:110px;"></td>
+                <td style="padding:6px; vertical-align:top;"><input type="text" class="form-input row-officer" value="${item.officer ? (item.officer.startsWith('@') ? item.officer : '@' + item.officer) : ''}" placeholder="@username" style="padding:5px 8px; font-size:12px; width:100%; min-width:110px;"></td>
                 <td style="padding:6px; text-align:center; vertical-align:top;">
                     <button class="btn-del-row" data-index="${index}" style="background:none; border:none; color:var(--color-accent-red, #ef4444); cursor:pointer; padding:4px;" title="Hapus baris ini">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -293,6 +298,11 @@ export function openEventScannerModal() {
                 renderTable();
             });
         });
+
+        tableBody.querySelectorAll('.row-officer').forEach(officerInput => {
+            const userList = (users && users.length > 0) ? users : (window.SIAP_INITIAL_DATA?.users || []);
+            setupMentionAutocomplete(officerInput, userList);
+        });
     }
 
     saveBtn.addEventListener('click', async () => {
@@ -305,8 +315,11 @@ export function openEventScannerModal() {
             const checkedExecs = Array.from(tr.querySelectorAll('.row-exec-cb:checked')).map(cb => cb.value);
             const originalItem = extractedItems[index] || {};
 
-            const rawOfficer = (tr.querySelector('.row-officer')?.value || '').trim().replace(/^@/, '');
-            const officer = rawOfficer ? ('@' + rawOfficer) : '';
+            const rawOfficer = (tr.querySelector('.row-officer')?.value || '').trim();
+            const officer = rawOfficer ? rawOfficer.split(/[\s,]+/).map(w => {
+                const clean = w.trim().replace(/^@/, '');
+                return clean ? `@${clean}` : '';
+            }).filter(Boolean).join(' ') : '';
 
             if (title && date) {
                 finalAgendas.push({

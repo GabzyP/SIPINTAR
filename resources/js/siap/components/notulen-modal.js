@@ -148,6 +148,10 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             Pratinjau
                         </button>
+                        <button type="button" class="tab-btn" id="tab-notulen-drive" style="padding: 4px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; border: none; background: transparent; color: var(--color-text-secondary); cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                            Drive
+                        </button>
                     </div>
                 </h3>
                 <div id="notulen-header-status-badge"></div>
@@ -267,6 +271,33 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 <!-- Preview Container -->
                 <div id="notulen-preview-container" style="display: none; height: 400px; overflow-y: auto; background: var(--color-bg-secondary); padding: 20px; border-radius: 4px; border: 1px solid var(--color-border);">
                     <div id="notulen-preview-paper" style="background: #fff; width: 100%; max-width: 700px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 40px; box-sizing: border-box; color: #000; font-family: 'Times New Roman', serif;"></div>
+                </div>
+
+                <!-- Drive Berkas Container (Drive Notulen Cloud Storage) -->
+                <div id="notulen-drive-container" style="display: none; height: 400px; overflow-y: auto; background: var(--color-bg-primary); padding: 20px; border-radius: 6px; border: 1px solid var(--color-border);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px;">
+                                📂 Setor Notulen
+                            </h4>
+                            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                                Berkas otomatis dihapus oleh sistem setelah <strong>30 hari</strong>.
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="file" id="notulen-drive-file-input" style="display: none;" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.zip" />
+                            <button type="button" class="btn btn-primary" id="btn-notulen-drive-upload" style="font-size: 12px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; font-family: inherit;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                Unggah
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="notulen-drive-file-list" style="min-height: 120px;">
+                        <div style="text-align: center; color: var(--color-text-tertiary); padding: 30px; font-size: 13px;">
+                            Memuat berkas drive...
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Admin Feedback Input Wrapper -->
@@ -445,26 +476,26 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
             return {
                 setFontSize: fontSize => ({ chain, state }) => {
                     let updatedChain = chain().setMark('textStyle', { fontSize });
-                    
+
                     const blockTypes = ['paragraph', 'heading', 'listItem'];
                     blockTypes.forEach(type => {
                         if (state.schema.nodes[type]) {
                             updatedChain = updatedChain.updateAttributes(type, { fontSize });
                         }
                     });
-                    
+
                     return updatedChain.run();
                 },
                 unsetFontSize: () => ({ chain, state }) => {
                     let updatedChain = chain().setMark('textStyle', { fontSize: null });
-                    
+
                     const blockTypes = ['paragraph', 'heading', 'listItem'];
                     blockTypes.forEach(type => {
                         if (state.schema.nodes[type]) {
                             updatedChain = updatedChain.updateAttributes(type, { fontSize: null });
                         }
                     });
-                    
+
                     return updatedChain.run();
                 },
             }
@@ -657,7 +688,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
         const { selection } = state;
         let listPos = -1;
         let listNode = null;
-        
+
         for (let depth = selection.$from.depth; depth > 0; depth--) {
             const node = selection.$from.node(depth);
             if (node.type.name === 'orderedList') {
@@ -666,7 +697,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 break;
             }
         }
-        
+
         if (listPos !== -1 && listNode) {
             editor.view.dispatch(
                 state.tr.setNodeMarkup(listPos, undefined, {
@@ -803,7 +834,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const cmd = btn.getAttribute('data-command');
-                
+
                 if (cmd === 'bold') {
                     editor.chain().focus().toggleBold().run();
                 } else if (cmd === 'italic') {
@@ -941,14 +972,29 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
         badgeEl.innerHTML = badgeHTML;
     };
 
+    let isExportingPdf = false;
+    let isExportingDocx = false;
+
     const setupExportButtons = () => {
         const btnPdf = modal.querySelector('#btn-export-pdf');
-        if (btnPdf) {
-            btnPdf.addEventListener('click', () => {
+        if (btnPdf && !btnPdf._boundExportPdf) {
+            btnPdf._boundExportPdf = true;
+            btnPdf.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (isExportingPdf) return;
+                isExportingPdf = true;
+
                 if (!window.html2pdf) {
                     showToast('Library PDF belum siap', 'error');
+                    isExportingPdf = false;
                     return;
                 }
+
+                const originalHTML = btnPdf.innerHTML;
+                btnPdf.disabled = true;
+                btnPdf.innerText = 'Mengekspor PDF...';
 
                 const element = document.createElement('div');
                 element.style.width = '602px';
@@ -958,19 +1004,40 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                     margin: 1,
                     filename: `Notulen_${agenda.title.substring(0, 20).replace(/[^a-z0-9]/gi, '_')}.pdf`,
                     image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2 },
+                    html2canvas: { scale: 1, useCORS: true },
                     jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
                 };
 
-                html2pdf().set(opt).from(element).save();
+                html2pdf().set(opt).from(element).save()
+                    .then(() => {
+                        btnPdf.disabled = false;
+                        btnPdf.innerHTML = originalHTML;
+                        isExportingPdf = false;
+                    })
+                    .catch((err) => {
+                        console.error('PDF Export Error:', err);
+                        btnPdf.disabled = false;
+                        btnPdf.innerHTML = originalHTML;
+                        isExportingPdf = false;
+                    });
             });
         }
 
         const btnDocx = modal.querySelector('#btn-export-docx');
-        if (btnDocx) {
-            btnDocx.addEventListener('click', () => {
-                if (!window.htmlDocx) {
-                    showToast('Mengekspor sebagai file doc...', 'info');
+        if (btnDocx && !btnDocx._boundExportDocx) {
+            btnDocx._boundExportDocx = true;
+            btnDocx.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (isExportingDocx) return;
+                isExportingDocx = true;
+
+                const originalHTML = btnDocx.innerHTML;
+                btnDocx.disabled = true;
+                btnDocx.innerText = 'Mengekspor DOC...';
+
+                try {
                     const htmlString = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head>
@@ -992,22 +1059,16 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    return;
-                }
-
-                try {
-                    const htmlContent = `<!DOCTYPE html><html><body>${getExportHTML(true)}</body></html>`;
-                    const converted = htmlDocx.asBlob(htmlContent, { margins: { top: 1440, bottom: 1440, right: 1440, left: 1440 } });
-
-                    const link = document.createElement('a');
-                    link.href = URL.createObjectURL(converted);
-                    link.download = `Notulen_${agenda.title.substring(0, 20).replace(/[^a-z0-9]/gi, '_')}.docx`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                } catch (e) {
-                    console.error(e);
-                    showToast('Gagal membuat DOCX, gunakan export fallback', 'error');
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                } catch (err) {
+                    console.error('DOCX Export Error:', err);
+                    showToast('Gagal mengekspor file DOC', 'error');
+                } finally {
+                    setTimeout(() => {
+                        btnDocx.disabled = false;
+                        btnDocx.innerHTML = originalHTML;
+                        isExportingDocx = false;
+                    }, 500);
                 }
             });
         }
@@ -1023,7 +1084,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                         Batalkan Status Selesai
                     </div>
                     <div style="font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.4; font-family: inherit;">
-                        Harap masukkan catatan instruksi revisi untuk notulen. Status notulen akan dikembalikan menjadi <strong>Proses (Draf)</strong>.
+                        Harap masukkan catatan instruksi revisi untuk notulen. Status notulen akan dikembalikan menjadi <strong>Draf</strong>.
                     </div>
                     <div style="margin-bottom: 20px;">
                         <textarea id="prompt-revision-feedback" class="form-input" placeholder="Tulis instruksi revisi di sini..." style="width: 100%; min-height: 90px; font-size: 13px; font-family: inherit; box-sizing: border-box; resize: vertical; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;"></textarea>
@@ -1173,7 +1234,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
             } else {
                 buttonsHTML += `
                     <button type="button" class="btn btn-primary" id="btn-admin-approve" style="justify-content: center; min-width: 120px; font-family: inherit;">
-                        Setujui & Publikasi
+                        Setujui
                     </button>
                 `;
                 if (feedbackWrapper) feedbackWrapper.style.display = 'none';
@@ -1207,36 +1268,192 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
 
     const tabEditor = modal.querySelector('#tab-notulen-editor');
     const tabPreview = modal.querySelector('#tab-notulen-preview');
+    const tabDrive = modal.querySelector('#tab-notulen-drive');
     const editorWrapper = modal.querySelector('#notulen-editor-wrapper');
     const previewContainer = modal.querySelector('#notulen-preview-container');
+    const driveContainer = modal.querySelector('#notulen-drive-container');
     const previewPaper = modal.querySelector('#notulen-preview-paper');
 
-    if (tabEditor && tabPreview && editorWrapper && previewContainer && previewPaper) {
+    const loadDriveFiles = async () => {
+        const listEl = modal.querySelector('#notulen-drive-file-list');
+        if (!listEl) return;
+        try {
+            const res = await fetch(`/api/notulen-files/${agenda.id}`);
+            const data = await res.json();
+            if (data.success && data.data && data.data.length > 0) {
+                listEl.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+                        ${data.data.map(f => `
+                            <div style="background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                                <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                    <div style="width: 36px; height: 36px; border-radius: 6px; background: rgba(59,130,246,0.1); color: #3b82f6; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex-shrink: 0;">
+                                        ${(f.file_type || 'FILE').toUpperCase().substring(0, 4)}
+                                    </div>
+                                    <div style="overflow: hidden; flex: 1;">
+                                        <div style="font-weight: 600; font-size: 13px; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${f.file_name}">
+                                            ${f.file_name}
+                                        </div>
+                                        <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 2px;">
+                                            ${f.file_size_formatted}⏳ Sisa ${f.remaining_days} hari
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; justify-content: flex-end; gap: 6px; border-top: 1px solid var(--color-border-light,#e2e8f0); padding-top: 10px;">
+                                    <a href="${f.file_url}" target="_blank" download class="btn btn-outline" style="padding: 4px 10px; font-size: 11px; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+                                        ⬇️ Download
+                                    </a>
+                                    <button type="button" class="btn btn-outline btn-delete-drive-file" data-file-id="${f.id}" style="padding: 4px 10px; font-size: 11px; color: var(--color-accent-red); border-color: var(--color-accent-red);">
+                                        🗑️ Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                listEl.querySelectorAll('.btn-delete-drive-file').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const fileId = e.currentTarget.dataset.fileId;
+                        if (confirm('Apakah Anda yakin ingin menghapus berkas ini dari Drive?')) {
+                            try {
+                                const delRes = await fetch(`/api/notulen-files/${fileId}`, {
+                                    method: 'DELETE',
+                                    headers: {
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                    }
+                                });
+                                const delData = await delRes.json();
+                                if (delData.success) {
+                                    showToast('File berhasil dihapus dari Drive', 'success');
+                                    loadDriveFiles();
+                                } else {
+                                    showToast(delData.message || 'Gagal menghapus file', 'error');
+                                }
+                            } catch (err) {
+                                showToast('Gagal menghapus file', 'error');
+                            }
+                        }
+                    });
+                });
+            } else {
+                listEl.innerHTML = `
+                    <div style="text-align: center; color: var(--color-text-tertiary); padding: 30px; font-size: 13px;">
+                        Belum ada berkas disimpan di Drive Notulen ini.<br>
+                        <span style="font-size: 11px; opacity: 0.8;">Klik "Unggah Berkas" untuk menyimpan file PDF/DOCX terlampir.</span>
+                    </div>
+                `;
+            }
+        } catch (err) {
+            listEl.innerHTML = `<div style="text-align: center; color: var(--color-accent-red); padding: 20px; font-size: 12px;">Gagal memuat daftar drive</div>`;
+        }
+    };
+
+    const btnUpload = modal.querySelector('#btn-notulen-drive-upload');
+    const driveFileInput = modal.querySelector('#notulen-drive-file-input');
+
+    if (btnUpload && driveFileInput) {
+        btnUpload.addEventListener('click', () => driveFileInput.click());
+        driveFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Ukuran file melebihi batas 10 MB!', 'error');
+                driveFileInput.value = '';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('agenda_id', agenda.id);
+            formData.append('file', file);
+
+            btnUpload.disabled = true;
+            btnUpload.innerText = 'Mengunggah...';
+
+            try {
+                const res = await fetch('/api/notulen-files/upload', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('File berhasil disimpan ke Drive Notulen', 'success');
+                    loadDriveFiles();
+                } else {
+                    showToast(data.message || 'Gagal mengunggah file', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal mengunggah file', 'error');
+            } finally {
+                btnUpload.disabled = false;
+                btnUpload.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Unggah Berkas (Max 10MB)
+                `;
+                driveFileInput.value = '';
+            }
+        });
+    }
+
+    if (tabEditor && tabPreview && tabDrive && editorWrapper && previewContainer && driveContainer && previewPaper) {
         tabEditor.addEventListener('click', () => {
             tabEditor.classList.add('active');
             tabEditor.style.background = 'var(--color-bg-primary)';
             tabEditor.style.color = 'var(--color-text-primary)';
+
             tabPreview.classList.remove('active');
             tabPreview.style.background = 'transparent';
             tabPreview.style.color = 'var(--color-text-secondary)';
 
-            editorWrapper.style.display = 'block';
+            tabDrive.classList.remove('active');
+            tabDrive.style.background = 'transparent';
+            tabDrive.style.color = 'var(--color-text-secondary)';
 
+            editorWrapper.style.display = 'block';
             previewContainer.style.display = 'none';
+            driveContainer.style.display = 'none';
         });
 
         tabPreview.addEventListener('click', () => {
             tabPreview.classList.add('active');
             tabPreview.style.background = 'var(--color-bg-primary)';
             tabPreview.style.color = 'var(--color-text-primary)';
+
             tabEditor.classList.remove('active');
             tabEditor.style.background = 'transparent';
             tabEditor.style.color = 'var(--color-text-secondary)';
 
-            editorWrapper.style.display = 'none';
+            tabDrive.classList.remove('active');
+            tabDrive.style.background = 'transparent';
+            tabDrive.style.color = 'var(--color-text-secondary)';
 
+            editorWrapper.style.display = 'none';
             previewContainer.style.display = 'block';
+            driveContainer.style.display = 'none';
             previewPaper.innerHTML = getExportHTML();
+        });
+
+        tabDrive.addEventListener('click', () => {
+            tabDrive.classList.add('active');
+            tabDrive.style.background = 'var(--color-bg-primary)';
+            tabDrive.style.color = 'var(--color-text-primary)';
+
+            tabEditor.classList.remove('active');
+            tabEditor.style.background = 'transparent';
+            tabEditor.style.color = 'var(--color-text-secondary)';
+
+            tabPreview.classList.remove('active');
+            tabPreview.style.background = 'transparent';
+            tabPreview.style.color = 'var(--color-text-secondary)';
+
+            editorWrapper.style.display = 'none';
+            previewContainer.style.display = 'none';
+            driveContainer.style.display = 'block';
+
+            loadDriveFiles();
         });
     }
 

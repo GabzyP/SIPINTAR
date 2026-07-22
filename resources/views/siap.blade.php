@@ -43,7 +43,10 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" style="display: flex; flex-direction: column;">
+
+                <!-- Bagian Utama -->
+                <div class="sidebar-section-label" style="padding-top: 4px;">Utama</div>
 
                 <a href="#dashboard" class="sidebar-link active" data-page="dashboard">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
@@ -60,6 +63,24 @@
                     Notulen
                 </a>
 
+                <a href="#cenderamata" class="sidebar-link" data-page="cenderamata">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    Cenderamata
+                </a>
+
+                <a href="#penghargaan" class="sidebar-link" data-page="penghargaan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    Penghargaan
+                </a>
+
+                <!-- Bagian Tambahan -->
+                <div class="sidebar-section-label" style="padding-top: 14px;">Tambahan</div>
+
+                <a href="#reports" class="sidebar-link" data-page="reports">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Laporan
+                </a>
+                
                 <a href="#executive" class="sidebar-link" data-page="executive">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     Jadwal Pimpinan
@@ -76,26 +97,12 @@
                     @endif
                 </a>
 
-                </a>
 
-                <a href="#reports" class="sidebar-link" data-page="reports">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    Laporan
-                </a>
 
-                <a href="#cenderamata" class="sidebar-link" data-page="cenderamata">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                    Cenderamata
-                </a>
-
-                <a href="#penghargaan" class="sidebar-link" data-page="penghargaan">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                    Penghargaan
-                </a>
-
+                <!-- Bagian Penting -->
                 <div style="margin-top: auto; padding-top: 1rem;">
+                    <div class="sidebar-section-label" style="padding: 0 12px 6px;">Penting</div>
                     @if(($currentUser['role'] ?? '') === 'admin')
-                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; padding: 0 1rem; margin-bottom: 0.5rem;">Penting</div>
                     <a href="#masterdata" class="sidebar-link" data-page="masterdata">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
                         Master Data
@@ -144,7 +151,7 @@
                 <div class="navbar-actions">
                     <!-- Add Agenda (Admin only) -->
                     @if(($currentUser['role'] ?? '') === 'admin')
-                    <button class="btn-ai-assistant" id="btn-scan-agenda-image" title="Impor otomatis acara dari foto screenshot tabel">
+                    <button class="btn-ai-assistant" id="btn-scan-agenda-image" title="Impor otomatis acara dari gambar">
                         <img src="/images/input.jpg" alt="AI Assistant" class="ai-avatar-img">
                         <span class="ai-hover-text">Butuh Bantuan? 😁</span>
                     </button>

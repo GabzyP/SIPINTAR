@@ -112,12 +112,19 @@ function renderTable() {
             canWrite = true;
         } else {
             const officerText = a.officer || '';
-            const matches = officerText.match(/@([a-zA-Z0-9_\-\.]+)/g) || [];
-            const taggedUsernames = matches.map(m => m.replace('@', '').toLowerCase());
+            const matches = officerText.match(/@?([a-zA-Z0-9_\-\.]+)/g) || [];
+            const taggedUsernames = matches.map(m => m.replace(/^@/, '').toLowerCase()).filter(Boolean);
             
             if (taggedUsernames.length > 0) {
-                const cleanedUserOfficerName = (currentUser.officer_name || '').replace('@', '').toLowerCase();
-                if (cleanedUserOfficerName && taggedUsernames.includes(cleanedUserOfficerName)) {
+                const cleanedUserOfficerName = (currentUser.officer_name || '').replace(/^@/, '').toLowerCase();
+                const cleanedUserName = (currentUser.name || '').replace(/\s+/g, '').toLowerCase();
+                const cleanedEmailPrefix = (currentUser.email || '').split('@')[0].toLowerCase();
+
+                if (
+                    (cleanedUserOfficerName && taggedUsernames.includes(cleanedUserOfficerName)) ||
+                    (cleanedUserName && taggedUsernames.includes(cleanedUserName)) ||
+                    (cleanedEmailPrefix && taggedUsernames.includes(cleanedEmailPrefix))
+                ) {
                     canWrite = true;
                 }
             }

@@ -5,6 +5,21 @@
 import { getExecutive, getCategory, getStatus, agendas, dispositions, formatDate, isAdmin, executives, categories, users } from '../data.js';
 import { setupMentionAutocomplete } from '../utils/mention.js';
 
+export function formatOfficerDisplay(officerStr) {
+    if (!officerStr) return '-';
+    const cleanStr = String(officerStr).trim();
+    if (!cleanStr || cleanStr === '-') return '-';
+
+    const parts = cleanStr.split(/[\s,]+/);
+    const badges = parts.map(p => {
+        const username = p.trim().replace(/^@/, '');
+        if (!username) return '';
+        return `<span class="badge badge-primary" style="font-size:12px; font-weight:600; padding:2px 8px; margin-right:4px;">@${username}</span>`;
+    }).filter(Boolean);
+
+    return badges.length > 0 ? badges.join('') : cleanStr;
+}
+
 let drawerEl = null;
 let currentAgenda = null;
 let isEditMode = false;
@@ -115,7 +130,7 @@ function renderViewMode(agenda) {
                 </div>
                 <div class="drawer-field">
                     <div class="drawer-field-label">Petugas</div>
-                    <div class="drawer-field-value">${agenda.officer || '-'}</div>
+                    <div class="drawer-field-value">${formatOfficerDisplay(agenda.officer)}</div>
                 </div>
                 <div class="drawer-field">
                     <div class="drawer-field-label">Kendaraan</div>

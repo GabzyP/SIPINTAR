@@ -47,11 +47,14 @@ export function renderNotificationDropdown() {
         </div>
         <div style="max-height:320px;overflow-y:auto">
             ${notifications.map(n => `
-                <div class="notification-item ${!n.read ? 'unread' : ''}">
+                <div class="notification-item ${!n.read ? 'unread' : ''}" data-agenda-id="${n.agendaId || ''}" style="cursor:${n.agendaId ? 'pointer' : 'default'}">
                     ${!n.read ? '<div class="notification-dot"></div>' : '<div style="width:8px"></div>'}
                     <div class="notification-body">
-                        <div class="notification-text"><strong>${n.title}</strong></div>
-                        <div class="notification-text" style="color:var(--color-text-secondary)">${n.body}</div>
+                        <div class="notification-text" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <strong>${n.title}</strong>
+                            ${n.type === 'mention' ? '<span class="badge" style="background:var(--color-primary-light,#E8F5F0);color:var(--color-primary-dark,#4A7A67);font-size:10px;padding:1px 6px;border-radius:4px;flex-shrink:0;">@ Mention</span>' : ''}
+                        </div>
+                        <div class="notification-text" style="color:var(--color-text-secondary);font-size:12px;margin-top:2px;">${n.body}</div>
                         <div class="notification-time">${n.time} — ${n.date}</div>
                     </div>
                 </div>

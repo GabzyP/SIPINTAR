@@ -72,7 +72,57 @@ export function updateNotifications() {
     notifications.length = 0;
     let id = 1;
 
-    // 1. Check conflicts
+    const cleanTime = (t) => {
+        if (!t) return '09:00';
+        if (t.length >= 5) return t.substring(0, 5);
+        return t;
+    };
+
+    // 1. Mention Notifications (Riwayat Mention / Penugasan Acara)
+    agendas.forEach(a => {
+        if (a.status === 'cancelled' || a.status === 'postponed') return;
+        const officerStr = (a.officer || '').trim();
+        if (!officerStr) return;
+
+        const rawMentions = officerStr.match(/@([a-zA-Z0-9_\.\-]+)/g) || [officerStr];
+        const mentions = rawMentions.map(m => m.replace(/^@/, '').toLowerCase());
+
+        const myUsername = (currentUser?.officerName || currentUser?.officer_name || currentUser?.username || '').toLowerCase().replace(/^@/, '');
+        const isMyMention = myUsername && mentions.includes(myUsername);
+
+        const formattedTime = cleanTime(a.timeStart);
+        const formattedDate = formatDateShort(a.date);
+
+        if (isMyMention) {
+            notifications.push({
+                id: id++,
+                title: 'Anda Dimention dalam Acara',
+                body: `Agenda: "${a.title}" (${a.location || 'Lokasi -'})`,
+                time: formattedTime,
+                date: formattedDate,
+                rawDate: a.date,
+                rawTime: a.timeStart || '09:00',
+                read: false,
+                type: 'mention',
+                agendaId: a.id
+            });
+        } else if (!currentUser || currentUser.role === 'admin' || currentUser.role === 'notulen') {
+            notifications.push({
+                id: id++,
+                title: `Petugas Dimention (${officerStr})`,
+                body: `Agenda: "${a.title}" (${a.location || 'Lokasi -'})`,
+                time: formattedTime,
+                date: formattedDate,
+                rawDate: a.date,
+                rawTime: a.timeStart || '09:00',
+                read: false,
+                type: 'mention',
+                agendaId: a.id
+            });
+        }
+    });
+
+    // 2. Check conflicts
     const checked = new Set();
     agendas.forEach(a1 => {
         if(a1.status === 'cancelled' || a1.status === 'postponed') return;
@@ -88,9 +138,11 @@ export function updateNotifications() {
                     notifications.push({
                         id: id++,
                         title: 'Konflik Jadwal Terdeteksi',
-                        body: `Jadwal ${execNames} bentrok pada ${a1.timeStart} - ${a1.timeEnd} (${formatDateShort(a1.date)})`,
-                        time: a1.timeStart,
-                        date: a1.date,
+                        body: `Jadwal ${execNames} bentrok pada ${cleanTime(a1.timeStart)} - ${cleanTime(a1.timeEnd)} (${formatDateShort(a1.date)})`,
+                        time: cleanTime(a1.timeStart),
+                        date: formatDateShort(a1.date),
+                        rawDate: a1.date,
+                        rawTime: a1.timeStart || '09:00',
                         read: false,
                         type: 'conflict'
                     });
@@ -101,23 +153,27 @@ export function updateNotifications() {
         });
     });
 
-    // 2. Check pending dispositions
+    // 3. Check pending dispositions
     dispositions.forEach(disp => {
         if (disp.status === 'pending') {
             const agenda = agendas.find(a => a.id === disp.agendaId);
+            const dispTime = disp.createdAt ? disp.createdAt.split(' ')[1] || '09:00' : '09:00';
+            const dispDate = disp.createdAt ? disp.createdAt.split(' ')[0] || getTodayStr() : getTodayStr();
             notifications.push({
                 id: id++,
                 title: 'Disposisi Baru Menunggu Persetujuan',
                 body: agenda ? agenda.title : 'Agenda tidak diketahui',
-                time: disp.createdAt ? disp.createdAt.split(' ')[1] || '09:00' : '09:00',
-                date: disp.createdAt ? disp.createdAt.split(' ')[0] || getTodayStr() : getTodayStr(),
+                time: cleanTime(dispTime),
+                date: formatDateShort(dispDate),
+                rawDate: dispDate,
+                rawTime: dispTime,
                 read: false,
                 type: 'disposition'
             });
         }
     });
 
-    // 3. Agenda starting soon (e.g. today's upcoming agendas)
+    // 4. Agenda starting soon (e.g. today's upcoming agendas)
     const today = getTodayStr();
     const todayAgendas = agendas.filter(a => a.date === today && a.status === 'scheduled');
     const now = new Date();
@@ -129,23 +185,37 @@ export function updateNotifications() {
             notifications.push({
                 id: id++,
                 title: 'Agenda Segera Dimulai',
-                body: `${a.title} akan dimulai pukul ${a.timeStart} WIB`,
-                time: a.timeStart,
-                date: a.date,
+                body: `${a.title} akan dimulai pukul ${cleanTime(a.timeStart)} WIB`,
+                time: cleanTime(a.timeStart),
+                date: formatDateShort(a.date),
+                rawDate: a.date,
+                rawTime: a.timeStart || '09:00',
                 read: false,
                 type: 'reminder'
             });
         }
     });
 
-    // If no notifications, add a placeholder
+    // 5. Sort notifications descending (newest first)
+    notifications.sort((a, b) => {
+        const dateTimeA = `${a.rawDate || '1970-01-01'}T${a.rawTime || '00:00'}:00`;
+        const dateTimeB = `${b.rawDate || '1970-01-01'}T${b.rawTime || '00:00'}:00`;
+        return dateTimeB.localeCompare(dateTimeA) || (b.id - a.id);
+    });
+
+    // 6. Limit to maximum 5 items (keep 5 newest, remove oldest)
+    if (notifications.length > 5) {
+        notifications.splice(5);
+    }
+
+    // 7. If no notifications, add a placeholder
     if (notifications.length === 0) {
         notifications.push({
             id: id++,
             title: 'Semua Agenda Aman',
             body: 'Tidak ada konflik jadwal atau disposisi tertunda saat ini.',
             time: '09:00',
-            date: today,
+            date: formatDateShort(today),
             read: true,
             type: 'info'
         });

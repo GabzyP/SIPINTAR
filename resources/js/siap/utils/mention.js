@@ -69,10 +69,16 @@ export function setupMentionAutocomplete(inputEl, users) {
         document.head.appendChild(style);
     }
 
+    if (inputEl._mentionDropdown) {
+        inputEl._mentionDropdown.remove();
+        inputEl._mentionDropdown = null;
+    }
+
     // Create dropdown element
     const dropdown = document.createElement('div');
     dropdown.className = 'mention-dropdown';
     document.body.appendChild(dropdown);
+    inputEl._mentionDropdown = dropdown;
 
     let activeIndex = -1;
     let currentQuery = '';
@@ -229,4 +235,10 @@ export function setupMentionAutocomplete(inputEl, users) {
             positionDropdown();
         }
     });
+
+    document.addEventListener('scroll', () => {
+        if (dropdown.style.display === 'block') {
+            positionDropdown();
+        }
+    }, true);
 }

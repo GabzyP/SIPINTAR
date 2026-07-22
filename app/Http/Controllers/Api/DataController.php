@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\MentionNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -47,16 +48,27 @@ class DataController extends Controller
         }
 
         // Check tags
-        $officerText = $agenda->officer ?? '';
-        preg_match_all('/@([a-zA-Z0-9_\\-\\.]+)/', $officerText, $matches);
-        $taggedUsernames = array_map('strtolower', $matches[1]);
+        $officerText = trim($agenda->officer ?? '');
+        if (!empty($officerText)) {
+            preg_match_all('/@?([a-zA-Z0-9_\\-\\.]+)/', $officerText, $matches);
+            $taggedUsernames = array_map('strtolower', array_filter($matches[1] ?? []));
 
-        if (count($taggedUsernames) > 0) {
-            $cleanedUserOfficerName = ltrim($user->officer_name ?? '', '@');
-            if ($cleanedUserOfficerName && in_array(strtolower($cleanedUserOfficerName), $taggedUsernames)) {
-                return $agenda;
+            if (count($taggedUsernames) > 0) {
+                $cleanedUserOfficerName = strtolower(ltrim($user->officer_name ?? '', '@'));
+                $cleanedUserName = strtolower(str_replace(' ', '', $user->name ?? ''));
+                $userEmailPrefix = strtolower(explode('@', $user->email ?? '')[0]);
+
+                foreach ($taggedUsernames as $tag) {
+                    if (
+                        ($cleanedUserOfficerName && $cleanedUserOfficerName === $tag) ||
+                        ($cleanedUserName && $cleanedUserName === $tag) ||
+                        ($userEmailPrefix && $userEmailPrefix === $tag)
+                    ) {
+                        return $agenda;
+                    }
+                }
+                abort(403, 'Akses ditolak. Anda tidak ditag untuk acara ini.');
             }
-            abort(403, 'Akses ditolak. Anda tidak ditag untuk acara ini.');
         }
 
         // If not admin and role is notulen, they must be tagged. Since there are no tags, deny access.
@@ -209,6 +221,11 @@ class DataController extends Controller
             'created_at' => now(),
         ]);
 
+        $createdAgenda = DB::table('agendas')->where('id', $id)->first();
+        if ($createdAgenda) {
+            MentionNotificationService::processMentions($createdAgenda);
+        }
+
         return response()->json(['success' => true, 'ids' => $ids ?? []]);
     }
 
@@ -350,6 +367,9 @@ class DataController extends Controller
         DB::table('agendas')->where('id', $id)->update($updateData);
 
         $updatedAgenda = DB::table('agendas')->where('id', $id)->first();
+        if ($updatedAgenda) {
+            MentionNotificationService::processMentions($updatedAgenda);
+        }
 
         if ($request->has('status')) {
             DB::table('activity_logs')->insert([
@@ -750,17 +770,19 @@ class DataController extends Controller
 
         $promptText .= "Format output WAJIB berupa JSON array murni tanpa format markdown ```json ```:\n[\n  {\n    \"title\": \"Nama / Acara\",\n    \"date\": \"YYYY-MM-DD\",\n    \"timeStart\": \"HH:MM\",\n    \"timeEnd\": \"\",\n    \"location\": \"Tempat\",\n    \"institution\": \"Asal Undangan\",\n    \"executiveIds\": [\"gubernur\", \"wagub\"],\n    \"officer\": \"\",\n    \"categoryId\": \"rapat/audiensi/kunjungan/acara-resmi/paripurna/internal/travel/lain-lain\",\n    \"participants\": \"Keterangan / Peserta\",\n    \"companion\": \"Isi teks kolom Pendamping\",\n    \"notes\": \"Catatan\"\n  }\n]";
 
-        if ($apiKey) {
-            $models = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-pro-latest', 'gemini-2.0-flash'];
-            foreach ($models as $model) {
+        $rawApiKeys = env('GEMINI_API_KEY');
+        if (!empty($rawApiKeys)) {
+            $apiKeys = array_values(array_filter(array_map('trim', explode(',', $rawApiKeys))));
+            $model = env('GEMINI_MODEL', 'gemini-3.5-flash');
+            $apiErrorMsg = null;
+
+            foreach ($apiKeys as $apiKey) {
                 try {
-                    $response = \Illuminate\Support\Facades\Http::timeout(30)->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
+                    $response = \Illuminate\Support\Facades\Http::timeout(45)->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
                         'contents' => [
                             [
                                 'parts' => [
-                                    [
-                                        'text' => $promptText
-                                    ],
+                                    ['text' => $promptText],
                                     [
                                         'inline_data' => [
                                             'mime_type' => $mimeType,
@@ -779,7 +801,7 @@ class DataController extends Controller
                         $jsonText = trim($jsonText);
 
                         $parsed = json_decode($jsonText, true);
-                        if (is_array($parsed)) {
+                        if (is_array($parsed) && count($parsed) > 0) {
                             return response()->json([
                                 'success' => true,
                                 'agendas' => $parsed,
@@ -788,48 +810,29 @@ class DataController extends Controller
                             ]);
                         }
                     } else {
-                        $apiErrorMsg = $response->json('error.message') ?? 'HTTP ' . $response->status();
-                        \Illuminate\Support\Facades\Log::error("Gemini API Error ({$model}): " . $response->body());
+                        $status = $response->status();
+                        $errorData = $response->json('error') ?? [];
+                        $msg = $errorData['message'] ?? ('HTTP ' . $status);
+                        if ($status === 429) {
+                            $apiErrorMsg = "Batas kuota harian API ({$model}) telah terpakai. Mohon tunggu reset kuota ";
+                        } else {
+                            $apiErrorMsg = "Kendala API ({$model}): {$msg}";
+                        }
+                        \Illuminate\Support\Facades\Log::warning("Gemini API OCR ({$model}) HTTP {$status}: {$msg}");
                     }
                 } catch (\Exception $e) {
-                    $apiErrorMsg = $e->getMessage();
-                    \Illuminate\Support\Facades\Log::error("Gemini OCR Error ({$model}): " . $e->getMessage());
+                    $apiErrorMsg = "Gemini OCR Exception: " . $e->getMessage();
+                    \Illuminate\Support\Facades\Log::error("Gemini OCR Exception: " . $e->getMessage());
                 }
             }
+
+            return response()->json([
+                'success' => false,
+                'message' => $apiErrorMsg ?? 'Gagal memproses gambar. Silakan periksa kunci API Anda.'
+            ], 422);
         }
 
-        // Fallback / Mock parsing if no API key configured or if API returned error
-        $today = date('Y-m-d');
-        $fallbackAgendas = [
-            [
-                'title' => 'Rapat Koordinasi Evaluasi Program Kerja Pimpinan',
-                'date' => $today,
-                'timeStart' => '09:00',
-                'timeEnd' => '11:30',
-                'location' => 'Ruang Rapat Utama Lantai 2',
-                'institution' => 'Bappeda Provinsi',
-                'officer' => '@admin',
-                'categoryId' => 'rapat',
-                'participants' => 'Kepala Dinas & Kabid',
-                'companion' => 'Staf Ahli',
-                'notes' => 'Hasil ekstraksi pratinjau. Tambahkan GEMINI_API_KEY di .env untuk pembacaan AI otomatis penuh.'
-            ],
-            [
-                'title' => 'Audiensi Pembahasan Kerjasama Daerah',
-                'date' => $today,
-                'timeStart' => '13:30',
-                'timeEnd' => '15:00',
-                'location' => 'Ruang Audiensi Pimpinan',
-                'institution' => 'Kementerian Dalam Negeri',
-                'officer' => '@admin',
-                'categoryId' => 'audiensi',
-                'participants' => 'Delegasi Kemendagri & Biro Pemerintahan',
-                'companion' => 'Asisten Pemerintahan',
-                'notes' => 'Contoh item kedua dari ekstraksi tabel.'
-            ]
-        ];
-
-        $message = 'Konfigurasikan GEMINI_API_KEY di .env untuk pembacaan otomatis AI dari gambar tabel.';
+        $message = 'Konfigurasikan API KEY di .env untuk pembacaan otomatis dari gambar.';
         if ($apiKey) {
             $message = $apiErrorMsg ? "Kendala API: {$apiErrorMsg}" : "Terjadi kendala pada API, menggunakan pratinjau.";
         }
@@ -907,6 +910,11 @@ class DataController extends Controller
 
                 $insertedIds[] = $id;
                 $createdCount++;
+
+                $createdAgenda = DB::table('agendas')->where('id', $id)->first();
+                if ($createdAgenda) {
+                    MentionNotificationService::processMentions($createdAgenda);
+                }
             }
 
             if ($createdCount > 0) {

@@ -103,6 +103,17 @@ export function init() {
             const dropdown = notifDropdown.querySelector('.notification-dropdown');
             if (dropdown) dropdown.classList.toggle('open');
         });
+
+        notifDropdown.addEventListener('click', (e) => {
+            const item = e.target.closest('.notification-item[data-agenda-id]');
+            if (item) {
+                const agendaId = parseInt(item.dataset.agendaId);
+                if (agendaId) {
+                    openDrawer(agendaId);
+                    notifDropdown.querySelector('.notification-dropdown')?.classList.remove('open');
+                }
+            }
+        });
     }
 
     // Bind theme toggle

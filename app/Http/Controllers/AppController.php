@@ -73,7 +73,7 @@ class AppController extends Controller
             ->leftJoin('users', 'agendas.created_by', '=', 'users.id')
             ->select('agendas.*', 'users.name as creator_name')
             ->get()
-            ->filter(function ($item) use ($userId, $userOfficerName, $userRole) {
+            ->filter(function ($item) use ($userId, $userOfficerName, $userRole, $user) {
                 // Admin and Notulen can see all agendas in the list
                 if ($userRole === 'admin' || $userRole === 'notulen') {
                     return true;
@@ -85,16 +85,27 @@ class AppController extends Controller
                 }
 
                 // Check tags in officer pelaksana
-                $officerText = $item->officer ?? '';
-                preg_match_all('/@([a-zA-Z0-9_\\-\\.]+)/', $officerText, $matches);
-                $taggedUsernames = array_map('strtolower', $matches[1]);
+                $officerText = trim($item->officer ?? '');
+                if (!empty($officerText)) {
+                    preg_match_all('/@?([a-zA-Z0-9_\\-\\.]+)/', $officerText, $matches);
+                    $taggedUsernames = array_map('strtolower', array_filter($matches[1] ?? []));
 
-                if (count($taggedUsernames) > 0) {
-                    $cleanedUserOfficerName = ltrim($userOfficerName ?? '', '@');
-                    if ($cleanedUserOfficerName && in_array(strtolower($cleanedUserOfficerName), $taggedUsernames)) {
-                        return true;
+                    if (count($taggedUsernames) > 0) {
+                        $cleanedUserOfficerName = strtolower(ltrim($userOfficerName ?? '', '@'));
+                        $cleanedUserName = strtolower(str_replace(' ', '', $user->name ?? ''));
+                        $userEmailPrefix = strtolower(explode('@', $user->email ?? '')[0]);
+
+                        foreach ($taggedUsernames as $tag) {
+                            if (
+                                ($cleanedUserOfficerName && $cleanedUserOfficerName === $tag) ||
+                                ($cleanedUserName && $cleanedUserName === $tag) ||
+                                ($userEmailPrefix && $userEmailPrefix === $tag)
+                            ) {
+                                return true;
+                            }
+                        }
+                        return false;
                     }
-                    return false;
                 }
 
                 return true;
