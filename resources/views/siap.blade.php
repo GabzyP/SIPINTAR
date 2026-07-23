@@ -3,9 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SIAP - Sistem Informasi Agenda Pimpinan Provinsi Sumatera Utara. Aplikasi penjadwalan dan koordinasi eksekutif pemerintah daerah.">
+    <meta name="description" content="SIPENATA - Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>adpimsumut</title>
+    <title>SIPENATA</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi Mention Acara - SIPENATA</title>
+    <title>SIPENATA</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -162,12 +162,12 @@
         <div class="email-body">
             <div class="greeting">Halo {{ $userName }},</div>
             <div class="intro-text">
-                Akun Anda (<span class="badge-mention">{{ '@' . $officerName }}</span>) telah ditugaskan/dimention dalam agenda acara berikut:
+                Akun Anda (<span class="badge-mention">{{ '@' . $officerName }}</span>) telah ditugaskan dalam agenda berikut:
             </div>
 
             <div class="card-details">
                 <div class="detail-row">
-                    <div class="detail-label">Judul Acara</div>
+                    <div class="detail-label">Nama Agenda</div>
                     <div class="detail-value" style="font-size: 15px; font-weight: 700; color: #111827;">{{ $title }}</div>
                 </div>
                 <div class="detail-row">

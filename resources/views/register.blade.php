@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar — ADPIM Sumut</title>
+    <title>SIPENATA</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -201,8 +205,8 @@
         <!-- Left Section: Greeting -->
         <div class="left-section">
             <div class="left-content">
-                <h1>Halo Sobat ADPIM 👋</h1>
-                <p>Silakan daftarkan akun baru Anda untuk dapat mengakses berbagai fitur dari Sistem Informasi Agenda Pimpinan secara realtime.</p>
+                <h1>Selamat Datang di SIPENATA</h1>
+                <p>Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim</p>
             </div>
         </div>
 
