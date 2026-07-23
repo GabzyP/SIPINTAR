@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi Mention Acara - KADPIM</title>
+    <title>Notifikasi Mention Acara - SIPENATA</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -155,8 +155,8 @@
 
     <div class="email-container">
         <div class="email-header">
-            <h1>KADPIM</h1>
-            <p>Kalender Agenda Pimpinan</p>
+            <h1>SIPENATA</h1>
+            <p>Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim</p>
         </div>
 
         <div class="email-body">
@@ -194,11 +194,11 @@
                 @endif
             </div>
 
-            <a href="{{ url('/') }}" class="btn-action">Buka Aplikasi KADPIM</a>
+            <a href="{{ url('/') }}" class="btn-action">Buka Aplikasi SIPENATA</a>
         </div>
 
         <div class="email-footer">
-            Email ini dikirim secara otomatis oleh Sistem Kalender Agenda Pimpinan (KADPIM).<br>
+            Email ini dikirim secara otomatis oleh SIPENATA (Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim).<br>
             Harap tidak membalas email ini secara langsung.
         </div>
     </div>

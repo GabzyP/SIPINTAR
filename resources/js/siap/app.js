@@ -97,7 +97,20 @@ export function init() {
     const notifBtn = document.getElementById('btn-notifications');
     const notifDropdown = document.getElementById('notif-dropdown-container');
     if (notifBtn && notifDropdown) {
-        notifDropdown.innerHTML = renderNotificationDropdown();
+        // Render notification dropdown and update badge
+        const refreshNotifUI = () => {
+            notifDropdown.innerHTML = renderNotificationDropdown();
+            const badge = document.getElementById('notif-badge');
+            const unread = getUnreadCount();
+            if (badge) {
+                badge.style.display = unread > 0 ? 'block' : 'none';
+            }
+        };
+        refreshNotifUI();
+        // Expose globally so other parts can trigger a refresh
+        window.SIAP = window.SIAP || {};
+        window.SIAP.refreshNotifUI = refreshNotifUI;
+
         notifBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const dropdown = notifDropdown.querySelector('.notification-dropdown');

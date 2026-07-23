@@ -1,12 +1,12 @@
 # AGENTS.md - KADPIM Project Rules & Guidelines
 
-Dokumen ini berisi instruksi khusus, aturan pengembangan, serta peringatan dari pengguna yang **WAJIB** dibaca dan dipatuhi oleh AI Assistant setiap kali menjalankan tugas pada repositori **KADPIM** (Kalender Agenda Pimpinan).
+Dokumen ini berisi instruksi khusus, aturan pengembangan, serta peringatan dari pengguna yang **WAJIB** dibaca dan dipatuhi oleh AI Assistant setiap kali menjalankan tugas pada repositori **SIPENATA** (Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim).
 
 ---
 
 ## 📌 Peringatan & Aturan Utama dari Pengguna (User Instructions)
 
-1. **Nama Aplikasi**: Gunakan selalu nama **KADPIM** (bukan SIAP / SIAP ADPIM).
+1. **Nama Aplikasi**: Gunakan selalu nama **SIPENATA** (bukan SIAP / KADPIM).
 2. **Database Integrity**: Jangan mengubah skema database / membuat migration baru tanpa persetujuan eksplisit dari pengguna.
 3. **Format Waktu & Tanggal**:
    - Waktu wajib dalam format `HH:mm` (tanpa detik `:00`).

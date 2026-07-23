@@ -182,7 +182,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 ` : ''}
 
                 <!-- Agenda Information -->
-                <div style="background:var(--color-bg-primary); padding:16px; border-radius:8px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px">
+                <div class="notulen-agenda-info-card" style="background:var(--color-surface, #F5F7FA); padding:16px; border-radius:8px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px">
                     <div>
                         <div style="color:var(--color-text-secondary);margin-bottom:4px">Acara</div>
                         <div style="font-weight:600">${agenda.title}</div>
@@ -220,7 +220,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                             <option value="24pt">24</option>
                             <option value="32pt">32</option>
                         </select>
-                        <div style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
+                        <div class="tiptap-toolbar-divider" style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
                         <button type="button" class="toolbar-btn" data-command="bold" title="Tebal (Ctrl+B)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 12a4 4 0 0 0 0-8H6v8"></path><path d="M15 20a4 4 0 0 0 0-8H6v8Z"></path></svg>
                         </button>
@@ -230,7 +230,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                         <button type="button" class="toolbar-btn" data-command="underline" title="Garis Bawah (Ctrl+U)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"></path><line x1="4" x2="20" y1="20" y2="20"></line></svg>
                         </button>
-                        <div style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
+                        <div class="tiptap-toolbar-divider" style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
                         <!-- Lists -->
                         <button type="button" class="toolbar-btn" data-command="orderedList" title="List Angka">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="21" y1="6" y2="6"></line><line x1="10" x2="21" y1="12" y2="12"></line><line x1="10" x2="21" y1="18" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
@@ -244,7 +244,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                         <button type="button" class="toolbar-btn" data-command="setListStart" title="Atur Nomor Awal List">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor"></rect><line x1="7" x2="17" y1="9" y2="9"></line><line x1="7" x2="13" y1="14" y2="14"></line></svg>
                         </button>
-                        <div style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
+                        <div class="tiptap-toolbar-divider" style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
                         <!-- Alignment -->
                         <button type="button" class="toolbar-btn" data-command="align-left" title="Rata Kiri">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="3" y1="6" y2="6"></line><line x1="15" x2="3" y1="12" y2="12"></line><line x1="17" x2="3" y1="18" y2="18"></line></svg>
@@ -258,7 +258,7 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                         <button type="button" class="toolbar-btn" data-command="align-justify" title="Rata Kiri Kanan">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="3" y1="6" y2="6"></line><line x1="21" x2="3" y1="12" y2="12"></line><line x1="21" x2="3" y1="18" y2="18"></line></svg>
                         </button>
-                        <div style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
+                        <div class="tiptap-toolbar-divider" style="width: 1px; height: 20px; background: var(--color-border); margin: 0 4px;"></div>
                         <!-- Actions -->
                         <button type="button" class="toolbar-btn" data-command="image" title="Sisipkan Gambar">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
@@ -331,17 +331,18 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
         style.innerHTML = `
             .tiptap-editor-wrapper {
                 border: 1px solid var(--color-border);
-                border-radius: 6px;
-                background: #fff;
+                border-radius: 8px;
+                background: #ffffff;
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
                 box-shadow: var(--shadow-sm);
+                transition: all 0.2s ease;
             }
             .tiptap-toolbar {
-                background: var(--color-bg-secondary);
+                background: #f8fafc;
                 border-bottom: 1px solid var(--color-border);
-                padding: 8px;
+                padding: 8px 12px;
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
@@ -363,12 +364,13 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 padding: 0;
             }
             .tiptap-toolbar button:hover {
-                background: var(--color-bg-primary);
+                background: #e2e8f0;
                 border-color: var(--color-border);
             }
             .tiptap-toolbar button.active {
-                background: var(--color-border);
-                color: var(--color-primary);
+                background: var(--color-primary-light, #e8f5f0);
+                border-color: var(--color-primary);
+                color: var(--color-primary-dark, #4A7A67);
                 font-weight: bold;
             }
             .tiptap-toolbar select {
@@ -376,9 +378,14 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 border: 1px solid var(--color-border);
                 border-radius: 4px;
                 font-size: 13px;
-                background: #fff;
+                background: #ffffff;
                 color: var(--color-text-primary);
                 cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .tiptap-toolbar select option {
+                background: #ffffff;
+                color: #1e293b;
             }
             .tiptap-toolbar select:focus {
                 outline: none;
@@ -386,13 +393,14 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
             }
             .tiptap {
                 outline: none;
-                padding: 10px 12px 15px 12px;
+                padding: 16px 20px;
                 min-height: 380px;
                 font-family: 'Times New Roman', Times, serif;
                 font-size: 12pt;
                 line-height: 1.6;
-                color: #000;
-                background: #fff;
+                color: #1e293b;
+                background: #ffffff;
+                transition: all 0.2s ease;
             }
             .tiptap p {
                 margin-top: 0;
@@ -441,6 +449,82 @@ export async function openNotulenModal(agenda, onSuccess, readOnly = false) {
                 height: auto;
                 display: block;
                 margin: 10px 0;
+            }
+
+            /* Dark Mode Overrides for Notulen Editor & Components */
+            .dark .tiptap-editor-wrapper {
+                border-color: #334155;
+                background: #0f172a;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            }
+            .dark .tiptap-toolbar {
+                background: #1e293b;
+                border-bottom-color: #334155;
+            }
+            .dark .tiptap-toolbar-divider {
+                background: #334155 !important;
+            }
+            .dark .tiptap-toolbar button {
+                color: #cbd5e1;
+            }
+            .dark .tiptap-toolbar button:hover {
+                background: #334155;
+                color: #f8fafc;
+                border-color: #475569;
+            }
+            .dark .tiptap-toolbar button.active {
+                background: #334155;
+                border-color: var(--color-primary);
+                color: #34d399;
+            }
+            .dark .tiptap-toolbar select {
+                border-color: #334155;
+                background: #0f172a;
+                color: #f8fafc;
+            }
+            .dark .tiptap-toolbar select option {
+                background: #1e293b;
+                color: #f8fafc;
+            }
+            .dark .tiptap-toolbar select:focus {
+                border-color: var(--color-primary);
+            }
+            .dark .tiptap {
+                color: #f1f5f9;
+                background: #0f172a;
+                caret-color: #34d399;
+            }
+            .dark .notulen-agenda-info-card {
+                background: #1e293b !important;
+                border: 1px solid #334155;
+                color: #f8fafc;
+            }
+            .dark #notulen-feedback-banner {
+                background: #2a1f0d !important;
+                border-color: #78350f !important;
+            }
+            .dark #notulen-feedback-banner svg {
+                stroke: #fbbf24 !important;
+            }
+            .dark #notulen-feedback-banner div {
+                color: #fef3c7 !important;
+            }
+            .dark #notulen-feedback-input-wrapper {
+                background: #2a1f0d !important;
+                border-color: #78350f !important;
+            }
+            .dark #notulen-feedback-textarea {
+                background: #1e293b !important;
+                border-color: #475569 !important;
+                color: #f8fafc !important;
+            }
+            .dark #notulen-preview-container {
+                background: #0f172a !important;
+                border-color: #334155 !important;
+            }
+            .dark #notulen-drive-container {
+                background: #1e293b !important;
+                border-color: #334155 !important;
             }
         `;
         document.head.appendChild(style);

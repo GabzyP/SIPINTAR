@@ -25,22 +25,47 @@ class MentionNotificationService
                 return;
             }
 
-            // Extract all @usernames
-            preg_match_all('/@([a-zA-Z0-9_\.\-]+)/', $officerText, $matches);
-            $usernames = array_unique(array_filter($matches[1] ?? []));
+            Log::info("MentionNotification: Processing officer field for agenda #{$agendaObj->id}: '{$officerText}'");
+
+            // Extract all @usernames (with or without @ prefix)
+            preg_match_all('/@([a-zA-Z0-9_\.\-]+)/i', $officerText, $matches);
+            $usernames = array_unique(array_filter(array_map('strtolower', $matches[1] ?? [])));
+
+            // Also try to match plain text as username if no @ mentions found
+            if (empty($usernames)) {
+                // Try splitting by comma/semicolon/newline and treat each token as potential username
+                $tokens = preg_split('/[,;\n]+/', $officerText);
+                foreach ($tokens as $token) {
+                    $cleaned = strtolower(trim($token));
+                    if (!empty($cleaned) && preg_match('/^[a-zA-Z0-9_\.\-]+$/', $cleaned)) {
+                        $usernames[] = $cleaned;
+                    }
+                }
+                $usernames = array_unique($usernames);
+            }
 
             if (empty($usernames)) {
+                Log::info("MentionNotification: No mention usernames extracted from officer field.");
                 return;
             }
 
-            // Find matching users in database
+            Log::info("MentionNotification: Extracted usernames: " . implode(', ', $usernames));
+
+            // Find matching users in database (case-insensitive)
             $users = DB::table('users')
-                ->whereIn('officer_name', $usernames)
+                ->where(function ($query) use ($usernames) {
+                    foreach ($usernames as $username) {
+                        $query->orWhereRaw('LOWER(officer_name) = ?', [$username]);
+                    }
+                })
                 ->get();
 
             if ($users->isEmpty()) {
+                Log::warning("MentionNotification: No users found for usernames: " . implode(', ', $usernames));
                 return;
             }
+
+            Log::info("MentionNotification: Found {$users->count()} user(s) to notify.");
 
             // Parse executive names
             $execNames = static::resolveExecutiveNames($agendaObj->executive_ids ?? ($agendaObj->executiveIds ?? null));
@@ -151,13 +176,13 @@ class MentionNotificationService
         $userName = $user->name ?? 'Petugas';
         $officerName = $user->officer_name ?? '';
 
-        return "📌 *PEMBERITAHUAN MENTION AGENDA KADPIM*\n\n" .
+        return "📌 *PEMBERITAHUAN MENTION AGENDA SIPENATA*\n\n" .
             "Halo *{$userName}* (@{$officerName}), Anda ditugaskan dalam agenda berikut:\n\n" .
             "📝 *Judul Acara:* {$title}\n" .
             "📅 *Tanggal:* {$date}\n" .
             "⏰ *Waktu:* {$timeStr}\n" .
             "📍 *Lokasi:* {$location}\n" .
             "🏢 *Asal Undangan:* {$institution}\n\n" .
-            "Mohon untuk mengecek aplikasi KADPIM untuk detail lebih lanjut. Terima kasih!";
+            "Mohon untuk mengecek aplikasi SIPENATA untuk detail lebih lanjut. Terima kasih!";
     }
 }

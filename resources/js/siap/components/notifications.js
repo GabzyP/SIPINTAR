@@ -60,9 +60,6 @@ export function renderNotificationDropdown() {
                 </div>
             `).join('')}
         </div>
-        <div style="padding:10px 16px;border-top:1px solid var(--color-border);text-align:center">
-            <a href="#" style="font-size:12px;color:var(--color-primary);font-weight:500;text-decoration:none">Lihat Semua Notifikasi</a>
-        </div>
     </div>`;
 }
 

@@ -78,21 +78,47 @@ export function updateNotifications() {
         return t;
     };
 
+    // Build list of current user's identifiers for matching
+    const myIdentifiers = [];
+    if (currentUser) {
+        const addId = (val) => {
+            if (val) {
+                const clean = val.replace(/^@/, '').toLowerCase().trim();
+                if (clean) myIdentifiers.push(clean);
+            }
+        };
+        addId(currentUser.officerName || currentUser.officer_name);
+        addId(currentUser.username);
+        // Also add name without spaces (e.g. "Febiola Ruan" -> "fobiolaruan")
+        if (currentUser.name) addId(currentUser.name.replace(/\s+/g, ''));
+        // Add email prefix
+        if (currentUser.email) addId(currentUser.email.split('@')[0]);
+    }
+
     // 1. Mention Notifications (Riwayat Mention / Penugasan Acara)
     agendas.forEach(a => {
         if (a.status === 'cancelled' || a.status === 'postponed') return;
         const officerStr = (a.officer || '').trim();
         if (!officerStr) return;
 
-        const rawMentions = officerStr.match(/@([a-zA-Z0-9_\.\-]+)/g) || [officerStr];
-        const mentions = rawMentions.map(m => m.replace(/^@/, '').toLowerCase());
+        // Extract @mentions first
+        const atMatches = officerStr.match(/@([a-zA-Z0-9_.\-]+)/gi) || [];
+        let mentions = atMatches.map(m => m.replace(/^@/, '').toLowerCase());
 
-        const myUsername = (currentUser?.officerName || currentUser?.officer_name || currentUser?.username || '').toLowerCase().replace(/^@/, '');
-        const isMyMention = myUsername && mentions.includes(myUsername);
+        // If no @ mentions, try splitting by comma/semicolon and treat as plain usernames
+        if (mentions.length === 0) {
+            const tokens = officerStr.split(/[,;\n]+/);
+            mentions = tokens.map(t => t.replace(/^@/, '').trim().toLowerCase()).filter(t => t && /^[a-z0-9_.\-]+$/i.test(t));
+        }
+
+        if (mentions.length === 0) return;
+
+        const isMyMention = myIdentifiers.length > 0 && mentions.some(m => myIdentifiers.includes(m));
 
         const formattedTime = cleanTime(a.timeStart);
         const formattedDate = formatDateShort(a.date);
 
+        // Only show mention notification if this user is actually mentioned
         if (isMyMention) {
             notifications.push({
                 id: id++,
@@ -104,20 +130,8 @@ export function updateNotifications() {
                 rawTime: a.timeStart || '09:00',
                 read: false,
                 type: 'mention',
-                agendaId: a.id
-            });
-        } else if (!currentUser || currentUser.role === 'admin' || currentUser.role === 'notulen') {
-            notifications.push({
-                id: id++,
-                title: `Petugas Dimention (${officerStr})`,
-                body: `Agenda: "${a.title}" (${a.location || 'Lokasi -'})`,
-                time: formattedTime,
-                date: formattedDate,
-                rawDate: a.date,
-                rawTime: a.timeStart || '09:00',
-                read: false,
-                type: 'mention',
-                agendaId: a.id
+                agendaId: a.id,
+                _priority: 1
             });
         }
     });
@@ -144,7 +158,8 @@ export function updateNotifications() {
                         rawDate: a1.date,
                         rawTime: a1.timeStart || '09:00',
                         read: false,
-                        type: 'conflict'
+                        type: 'conflict',
+                        _priority: 3
                     });
                     checked.add(a1.id+'-'+a2.id);
                     checked.add(a2.id+'-'+a1.id);
@@ -168,7 +183,8 @@ export function updateNotifications() {
                 rawDate: dispDate,
                 rawTime: dispTime,
                 read: false,
-                type: 'disposition'
+                type: 'disposition',
+                _priority: 3
             });
         }
     });
@@ -191,19 +207,24 @@ export function updateNotifications() {
                 rawDate: a.date,
                 rawTime: a.timeStart || '09:00',
                 read: false,
-                type: 'reminder'
+                type: 'reminder',
+                _priority: 4
             });
         }
     });
 
-    // 5. Sort notifications descending (newest first)
+    // 5. Sort: own mentions first (_priority 1), then by date descending
     notifications.sort((a, b) => {
+        // Priority first (lower = more important)
+        if ((a._priority || 99) !== (b._priority || 99)) {
+            return (a._priority || 99) - (b._priority || 99);
+        }
         const dateTimeA = `${a.rawDate || '1970-01-01'}T${a.rawTime || '00:00'}:00`;
         const dateTimeB = `${b.rawDate || '1970-01-01'}T${b.rawTime || '00:00'}:00`;
         return dateTimeB.localeCompare(dateTimeA) || (b.id - a.id);
     });
 
-    // 6. Limit to maximum 5 items (keep 5 newest, remove oldest)
+    // 6. Limit to maximum 5 items (oldest removed)
     if (notifications.length > 5) {
         notifications.splice(5);
     }
@@ -223,6 +244,7 @@ export function updateNotifications() {
 }
 
 updateNotifications();
+
 
 // Helper functions
 export function getExecutive(id) {
