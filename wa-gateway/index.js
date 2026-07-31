@@ -182,7 +182,7 @@ app.get('/', (req, res) => {
                 <span id="status-text">Menghubungkan ke WhatsApp...</span>
             </div>
 
-            <h1>SIPENATA WA Gateway</h1>
+            <h1>SIPINTAR ADPIM WA Gateway</h1>
             <p id="sub-text">Silakan scan QR code di bawah menggunakan aplikasi WhatsApp Anda.</p>
 
             <div id="content-area">
@@ -194,7 +194,7 @@ app.get('/', (req, res) => {
             <button class="btn-reset" onclick="resetSession()">🔄 Reset Sesi / Scan Ulang QR</button>
 
             <div class="footer-info">
-                SIPENATA — WhatsApp Notification Service
+                SIPINTAR ADPIM — WhatsApp Notification Service
             </div>
         </div>
 

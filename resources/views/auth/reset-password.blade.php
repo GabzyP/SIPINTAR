@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPENATA</title>
+    <title>SIPINTAR ADPIM</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v=2">
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
@@ -167,16 +167,16 @@
     <div class="main-container">
         <div class="left-section">
             <div class="left-content">
-                <h1>Selamat Datang di SIPENATA</h1>
-                <p>Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim</p>
+                <h1>Selamat Datang di SIPINTAR ADPIM</h1>
+                <p>SIstem Penjadwalan KegIataN Pimpinan, NoTulen dan PenghARgaan Biro Administrasi Pimpinan Setdaprovsu</p>
             </div>
         </div>
 
         <div class="right-section">
             <div class="login-card">
                 <div class="login-logo" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px;">
-                    <img src="/images/favicon.png" alt="SIPENATA Logo" style="max-height: 48px; width: auto; object-fit: contain;">
-                    <span style="font-weight: 800; font-size: 22px; color: #111827; letter-spacing: 0.5px;">SIPENATA</span>
+                    <img src="/images/favicon.png" alt="SIPINTAR ADPIM Logo" style="max-height: 48px; width: auto; object-fit: contain;">
+                    <span style="font-weight: 800; font-size: 22px; color: #111827; letter-spacing: 0.5px;">SIPINTAR ADPIM</span>
                 </div>
                 
                 <h2 style="font-size: 18px; margin-bottom: 20px; text-align: center; color: #1f2937;">Buat Password Baru</h2>

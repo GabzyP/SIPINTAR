@@ -54,7 +54,7 @@ export function openDrawer(agendaId) {
 function renderDrawerInner() {
     const agenda = currentAgenda;
     const contentEl = drawerEl.querySelector('#drawer-content');
-    
+
     if (isEditMode) {
         contentEl.innerHTML = renderEditMode(agenda);
         bindEditEvents(agenda);
@@ -178,10 +178,10 @@ function renderViewMode(agenda) {
             <div class="drawer-section">
                 <div class="drawer-section-title">Riwayat Disposisi</div>
                 ${agendaDispositions.map(d => {
-                    const fromExec = getExecutive(d.fromExecutive);
-                    const toExec = getExecutive(d.toExecutive);
-                    const dStatusColors = { 'pending': 'orange', 'accepted': 'blue', 'completed': 'green' };
-                    return `
+        const fromExec = getExecutive(d.fromExecutive);
+        const toExec = getExecutive(d.toExecutive);
+        const dStatusColors = { 'pending': 'orange', 'accepted': 'blue', 'completed': 'green' };
+        return `
                     <div class="siap-card" style="padding:12px;margin-bottom:8px">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
                             <span class="badge badge-${dStatusColors[d.status] || 'gray'}" style="text-transform:capitalize">${d.status}</span>
@@ -199,7 +199,7 @@ function renderViewMode(agenda) {
                             `).join('')}
                         </div>
                     </div>`;
-                }).join('')}
+    }).join('')}
             </div>` : ''}
 
             <!-- Status Timeline -->
@@ -255,7 +255,7 @@ function renderViewMode(agenda) {
 
 function renderEditMode(agenda) {
     const isExecChecked = (id) => (agenda.executiveIds || []).includes(id) ? 'checked' : '';
-    
+
     return `
         <div class="drawer-header" style="background: var(--color-surface); border-bottom: 1px solid var(--color-border);">
             <div>
@@ -374,7 +374,7 @@ function bindViewEvents(agenda) {
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken }
                 });
                 const data = await res.json();
-                if(data.success) {
+                if (data.success) {
                     window.SIAP?.toast('Agenda berhasil dihapus.', 'success');
                     closeDrawer();
                     setTimeout(() => location.reload(), 1000);
@@ -408,7 +408,7 @@ function bindEditEvents(agenda) {
         const timeStart = document.getElementById('edit-timeStart').value;
         const timeEnd = document.getElementById('edit-timeEnd').value;
         const location = document.getElementById('edit-location').value.trim();
-        
+
         const executiveNodes = document.querySelectorAll('input[name="edit-executive"]:checked');
         const executiveIds = Array.from(executiveNodes).map(n => n.value);
 
@@ -441,7 +441,7 @@ function bindEditEvents(agenda) {
                 body: JSON.stringify(payload)
             });
             const data = await res.json();
-            if(data.success) {
+            if (data.success) {
                 window.SIAP?.toast('Agenda berhasil diperbarui!', 'success');
                 // update local state
                 Object.assign(agenda, payload);

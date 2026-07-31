@@ -245,12 +245,12 @@ function showCalendarView() {
 function showTableView(dateStr) {
     currentViewMode = 'table';
     selectedDateStr = dateStr;
-    
+
     document.getElementById('calendar-view-section').style.display = 'none';
     document.getElementById('table-view-section').style.display = 'block';
-    
+
     document.getElementById('table-view-date-label').textContent = formatDate(dateStr);
-    
+
     renderTableForDate(dateStr);
 }
 
@@ -259,7 +259,7 @@ function renderTableForDate(dateStr) {
     if (!container) return;
 
     const items = getAgendasForDate(dateStr);
-    
+
     if (items.length === 0) {
         container.innerHTML = `<div class="empty-state" style="padding:40px">
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -283,7 +283,7 @@ function renderTableForDate(dateStr) {
             <td style="color:var(--color-text-tertiary)">${i + 1}</td>
             <td style="font-weight:600;white-space:nowrap">${a.timeStart}${a.timeEnd ? ' - ' + a.timeEnd : ''}</td>
             <td>${execs.length > 0 ? '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">' + execs.map(exec => `<span class="badge" style="background:${exec.color}15;color:${exec.color};">${exec.short}</span>`).join('') + '</div>' : '-'}</td>
-            <td style="font-weight:500;white-space:normal;word-break:break-word;max-width:300px;line-height:1.4">${a.title}</td>
+            <td style="font-weight:500;white-space:normal;word-break:break-word;max-width:300px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;" title="${a.title.replace(/"/g, '&quot;')}">${a.title}</td>
             <td style="font-size:12px;color:var(--color-text-secondary);white-space:normal;word-break:break-word;max-width:200px">${a.location}</td>
         </tr>`;
     });
@@ -302,7 +302,7 @@ function renderTableForDate(dateStr) {
 
     container.querySelectorAll('.table-status-select').forEach(select => {
         select.addEventListener('click', (e) => e.stopPropagation());
-        
+
         select.addEventListener('change', async (e) => {
             e.stopPropagation();
             const newStatus = e.target.value;

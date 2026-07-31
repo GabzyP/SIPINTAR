@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPENATA</title>
+    <title>SIPINTAR ADPIM</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v=2">
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
@@ -187,8 +187,8 @@
         <!-- Left Section: Greeting -->
         <div class="left-section">
             <div class="left-content">
-                <h1>Selamat Datang di SIPENATA</h1>
-                <p>Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim</p>
+                <h1>Selamat Datang di SIPINTAR ADPIM</h1>
+                <p>SIstem Penjadwalan KegIataN Pimpinan, NoTulen dan PenghARgaan Biro Administrasi Pimpinan Setdaprovsu</p>
             </div>
         </div>
 

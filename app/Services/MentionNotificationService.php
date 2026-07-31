@@ -176,13 +176,13 @@ class MentionNotificationService
         $userName = $user->name ?? 'Petugas';
         $officerName = $user->officer_name ?? '';
 
-        return "📌 *PEMBERITAHUAN MENTION AGENDA SIPENATA*\n\n" .
+        return "📌 *PEMBERITAHUAN MENTION AGENDA SIPINTAR ADPIM*\n\n" .
             "Halo *{$userName}* (@{$officerName}), Anda ditugaskan dalam agenda berikut:\n\n" .
             "📝 *Judul Acara:* {$title}\n" .
             "📅 *Tanggal:* {$date}\n" .
             "⏰ *Waktu:* {$timeStr}\n" .
             "📍 *Lokasi:* {$location}\n" .
             "🏢 *Asal Undangan:* {$institution}\n\n" .
-            "Mohon untuk mengecek aplikasi SIPENATA untuk detail lebih lanjut. Terima kasih!";
+            "Mohon untuk mengecek aplikasi SIPINTAR ADPIM untuk detail lebih lanjut. Terima kasih!";
     }
 }

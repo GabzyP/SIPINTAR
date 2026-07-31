@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPENATA</title>
+    <title>SIPINTAR ADPIM</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -155,8 +155,8 @@
 
     <div class="email-container">
         <div class="email-header">
-            <h1>SIPENATA</h1>
-            <p>Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim</p>
+            <h1>SIPINTAR ADPIM</h1>
+            <p>SIstem Penjadwalan KegIataN Pimpinan, NoTulen dan PenghARgaan Biro Administrasi Pimpinan Setdaprovsu</p>
         </div>
 
         <div class="email-body">
@@ -194,11 +194,11 @@
                 @endif
             </div>
 
-            <a href="{{ url('/') }}" class="btn-action">Buka Aplikasi SIPENATA</a>
+            <a href="{{ url('/') }}" class="btn-action">Buka Aplikasi SIPINTAR ADPIM</a>
         </div>
 
         <div class="email-footer">
-            Email ini dikirim secara otomatis oleh SIPENATA (Sistem Informasi Penjadwalan dan Notulen Agenda serta Apresiasi Terpadu Adpim).<br>
+            Email ini dikirim secara otomatis oleh SIPINTAR ADPIM (SIstem Penjadwalan KegIataN Pimpinan, NoTulen dan PenghARgaan Biro Administrasi Pimpinan Setdaprovsu).<br>
             Harap tidak membalas email ini secara langsung.
         </div>
     </div>

@@ -33,7 +33,7 @@ class MentionNotificationMail extends Mailable
     {
         $title = is_object($this->agenda) ? $this->agenda->title : ($this->agenda['title'] ?? 'Acara Baru');
         return new Envelope(
-            subject: "[SIPENATA] Anda Dimention dalam Acara: {$title}",
+            subject: "[SIPINTAR ADPIM] Anda Dimention dalam Acara: {$title}",
         );
     }
 
